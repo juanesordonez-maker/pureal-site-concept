@@ -1,5 +1,5 @@
 // Pureal site concept: routing, buying UI, content and the shared 3D stage.
-import { COLORS } from './purifier.js';
+import { COLORS } from './colors.js';
 
 {
 const $ = (s, r = document) => r.querySelector(s);
@@ -179,7 +179,7 @@ function buyHTML(kind, where) {
     <fieldset class="plans"><legend>Purchase option</legend>
       ${plans.map(([v, t, p, d]) => `<label class="plan"><input type="radio" id="${nm}-${v}" name="${nm}" value="${v}" data-plan="${kind}" ${st.plan[kind] === v ? 'checked' : ''}><span class="pl"><b>${t}</b><em>${money(p)}${!P && v === 'sub' ? '<small> every 6 months</small>' : ''}</em><small>${d}</small></span></label>`).join('')}
     </fieldset>
-    <button class="btn wide" type="button" data-add="${kind}">Add to cart · <span data-total="${kind}"></span></button>
+    <button class="btn wide" type="button" data-add="${kind}">Add to cart <span class="bp" data-total="${kind}"></span></button>
     <ul class="trust">${TRUST[kind].map(([i, t]) => `<li>${icon(i)}<span>${t}</span></li>`).join('')}</ul>
     ${where === 'home' ? '<a class="link" href="#purifier">Full product details</a>' : ''}
     <aside class="note">${P
@@ -191,7 +191,7 @@ function syncBuy() {
   $$('input[data-plan]').forEach(i => { i.checked = st.plan[i.dataset.plan] === i.value; });
   $$('[data-colorname]').forEach(el => (el.textContent = COLORS.find(c => c.id === st.color).name));
   $$('.sw-b').forEach(b => b.setAttribute('aria-checked', b.dataset.color === st.color));
-  $$('[data-colorimg]').forEach(im => (im.src = `img/p-${st.color}.jpg`));
+  $$('[data-colorimg]').forEach(im => (im.src = `img/${im.closest('.thumbs') ? 'th-' : ''}p-${st.color}.webp`));
   if (typeof sbarName === 'function') sbarName();
 }
 function renderStatic() {
@@ -210,7 +210,7 @@ function renderStatic() {
   const carts = $('[data-carts]');
   if (carts) carts.innerHTML = CARTS.map(c => `<article class="cartc" style="--c:${c.c}"><div class="cn"><i>${c.n}</i><span>${c.job}</span></div><h3>${c.name}</h3><p class="ct">${c.type}</p><p>${c.d}</p><p class="fine">Printed label: ${c.label}</p></article>`).join('');
   const cmp = $('#cmp');
-  if (cmp) cmp.innerHTML = `<thead><tr><th class="name"></th>${CMP.cols.map((c, i) => `<th${i ? '' : ' class="us"'}>${c}</th>`).join('')}</tr></thead><tbody>${CMP.rows.map(r => `<tr><th class="name" scope="row">${r[0]}</th>${r.slice(1).map((v, i) => `<td${i ? '' : ' class="us"'}>${v}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  if (cmp) cmp.innerHTML = `<thead><tr><td class="name"></td>${CMP.cols.map((c, i) => `<th${i ? '' : ' class="us"'}>${c}</th>`).join('')}</tr></thead><tbody>${CMP.rows.map(r => `<tr><th class="name" scope="row">${r[0]}</th>${r.slice(1).map((v, i) => `<td${i ? '' : ' class="us"'}>${v}</td>`).join('')}</tr>`).join('')}</tbody>`;
   $('#pol-tabs').innerHTML = POL.map((p, i) => `<button type="button" role="tab" id="tab-${p.id}" aria-controls="pol-body" aria-selected="${i === 0}" data-pol="${p.id}">${p.t}</button>`).join('');
   showPolicy('shipping');
   const label = { in: 'In this concept', todo: 'Pureal to do', done: 'Done on the live site' };
@@ -220,7 +220,8 @@ function renderStatic() {
 function showPolicy(id) {
   const p = POL.find(x => x.id === id) || POL[0];
   $$('#pol-tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.pol === p.id));
-  $('#pol-body').innerHTML = `<div class="policy" role="tabpanel" aria-labelledby="tab-${p.id}"><h2>${p.t}</h2>${p.h}<p class="fine">Questions: contact@purealfilter.com · PICOGRAM USA INC., La Mirada, California</p></div>`;
+  $('#pol-body').setAttribute('aria-labelledby', `tab-${p.id}`);
+  $('#pol-body').innerHTML = `<div class="policy"><h2>${p.t}</h2>${p.h}<p class="fine">Questions? Email contact@purealfilter.com. PICOGRAM USA INC., La Mirada, California.</p></div>`;
 }
 
 /* ---------------- fit check ---------------- */
@@ -241,7 +242,7 @@ function fitCheck() {
 
 /* ---------------- router ---------------- */
 const PAGES = ['home', 'purifier', 'filters', 'how-it-works', 'compare', 'about', 'faq', 'policies', 'contact', 'recommendations'];
-const TITLES = { home: 'Pureal site concept', purifier: 'Pureal Water Purifier · concept', filters: 'Replacement filters · Pureal concept', 'how-it-works': 'How it works · Pureal concept', compare: 'Compare · Pureal concept', about: 'About · Pureal concept', faq: 'Questions · Pureal concept', policies: 'Policies · Pureal concept', contact: 'Contact · Pureal concept', recommendations: 'Recommendations · Pureal concept' };
+const TITLES = { home: 'Pureal site concept', purifier: 'Pureal Water Purifier | Pureal concept', filters: 'Replacement filters | Pureal concept', 'how-it-works': 'How it works | Pureal concept', compare: 'Compare | Pureal concept', about: 'About | Pureal concept', faq: 'Questions | Pureal concept', policies: 'Policies | Pureal concept', contact: 'Contact | Pureal concept', recommendations: 'Recommendations | Pureal concept' };
 let pendingScroll = null, pendingPol = null;
 /* sticky Add to Cart bar on product pages, shown once the main button scrolls away */
 let sbarIO = null;
@@ -265,7 +266,17 @@ function sbarFor(page) {
 }
 function sbarName() {
   const k = $('#sbar-b')?.dataset.add;
-  if (k) $('#sbar-n').textContent = k === 'purifier' ? `Pureal Water Purifier · ${COLORS.find(c => c.id === st.color).name}` : 'Replacement Filter Set';
+  if (k) $('#sbar-n').textContent = k === 'purifier' ? `Pureal Water Purifier in ${COLORS.find(c => c.id === st.color).name}` : 'Replacement Filter Set';
+}
+// after a page change, focus moves to the new page's heading (or the section it jumped to) so keyboard and
+// screen reader users land where the page now is; not on the first load
+let routed = false;
+function focusAfterRoute(page, sid) {
+  const el = (sid && (document.getElementById(sid) || $(`[data-k="${sid}"]`))) || $(`section[data-page="${page}"] h1`);
+  const tgt = el?.matches('h1, h2, h3') ? el : el?.querySelector('h1, h2, h3') || el;
+  if (!tgt) return;
+  if (!tgt.matches('a, button, input, [tabindex]')) tgt.tabIndex = -1;
+  tgt.focus({ preventScroll: true });
 }
 function route() {
   const h = location.hash.slice(1);
@@ -282,6 +293,8 @@ function route() {
   sbarFor(page);
   if (pendingPol && page === 'policies') { showPolicy(pendingPol); pendingPol = null; }
   if (changed) {
+    const sid = pendingScroll, first = !routed; routed = true;
+    if (!first) requestAnimationFrame(() => requestAnimationFrame(() => focusAfterRoute(page, sid)));
     if (pendingScroll) { const id = pendingScroll; pendingScroll = null; requestAnimationFrame(() => { const el = document.getElementById(id) || $(`[data-k="${id}"]`); el ? el.scrollIntoView({ behavior: 'instant', block: 'start' }) : scrollTo(0, 0); }); }
     else scrollTo(0, 0);
     mountStage();
@@ -293,14 +306,40 @@ let stage = null, VIEWS = null, stageReady = null;
 const hint = $('#hint-t');
 function nogl() {
   document.documentElement.classList.add('nogl');
+  $$('.steps.big li').forEach(li => li.removeAttribute('tabindex'));
   $$('.fallback').forEach(i => (i.hidden = false));
   if (hint) hint.textContent = '';
 }
+/* Load balancing for the 3D: pick a tier from what the device can do, before anything heavy loads.
+   none: no WebGL, photos only. lite: data saver, very weak or software-only graphics, photos first and the 3D on a tap.
+   low / mid / high: the 3D loads after the page, with resolution, shadows and spin scaled to fit. */
+function deviceTier() {
+  const forced = new URLSearchParams(location.search).get('tier');
+  if (['none', 'lite', 'low', 'mid', 'high'].includes(forced)) return forced;
+  const nav = navigator, conn = nav.connection || {};
+  let gpu = '';
+  try {
+    const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');
+    if (!gl) return 'none';
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch (e) { return 'none'; }
+  // deviceMemory is Chrome-only and Safari rounds hardwareConcurrency down, so Apple GPUs skip the core check
+  const mem = nav.deviceMemory || 8, cores = nav.hardwareConcurrency || 8, apple = /apple/i.test(gpu);
+  if (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '') || mem <= 2 || /swiftshader|llvmpipe|software/i.test(gpu)) return 'lite';
+  if (/mali-4|mali-t[67]|adreno \(tm\) [2-4]\d\d|powervr sgx/i.test(gpu) || mem <= 4 || (!apple && cores <= 4)) return 'low';
+  return matchMedia('(pointer: coarse)').matches || innerWidth < 900 ? 'mid' : 'high';
+}
+const TIER = deviceTier();
+document.documentElement.dataset.tier = TIER;
+
 async function loadStage() {
   try {
-    const m = await import('./stage.js');
+    const m = await import('./stage.min.js');
     VIEWS = m.VIEWS;
-    stage = await m.createStage({ logo: 'img/logo.png' });
+    stage = await m.createStage({ logo: 'img/logo.png', tier: TIER === 'lite' ? 'low' : TIER });
+    if (new URLSearchParams(location.search).has('debug')) window.__stage = stage;
     if (!stage) throw new Error('no webgl');
     stage.setColor(st.color, true);
     stage.onPins = placePins;
@@ -314,12 +353,23 @@ async function loadStage() {
 let chaps = [];
 const storyKeys = () => chaps.map(c => {
   const k = c.dataset.k, V = VIEWS;
-  const base = { offX: 0.17, offY: 0.11, spin: 0, x: 0, e: 0, f: 0, dim: 0, g: 0 };
+  const base = { offX: 0.17, offY: 0.11, spin: 0, x: 0, e: 0, f: 0, dim: 0, g: 0, fit: 0 };
   return {
-    hero: { ...base, v: V.hero, spin: 0.16, offY: 0.16 }, inside: { ...base, v: V.inside, x: 1, f: 1 }, filters: { ...base, v: V.filters, x: 0.55, e: 1 },
+    hero: { ...base, v: V.hero, spin: 0.16, offY: 0.16, fit: 1 }, inside: { ...base, v: V.inside, x: 1, f: 1 }, filters: { ...base, v: V.filters, x: 0.55, e: 1 },
     pour: { ...base, v: { ...V.pour, d: 64 }, g: 1, offX: 0.12 }, size: { ...base, v: V.size, dim: 1 }, colors: { ...base, v: V.hero, spin: 0.22 }, shop: { ...base, v: V.hero, spin: 0.12 },
   }[k];
 });
+// On phones the hero model sits in the gap between the header (and colour picker) and the first card.
+// Measured where the page lays them out at the top, so scrolling doesn't change it.
+function heroBand() {
+  if (innerWidth >= 700) return null;
+  const card = $('#story .chap[data-k="hero"] .card'), pick = $('#stage-fixed .cpick'), top = $('#top');
+  if (!card || !top) return null;
+  // layout positions only (offsetHeight, offsetTop, page offset), so the answer is the same at any scroll
+  const hb = ($('.concept')?.offsetHeight || 0) + top.offsetHeight;
+  const pb = pick ? pick.offsetTop + pick.offsetHeight : hb;
+  return { top: Math.max(hb, pb) + 4, bottom: card.getBoundingClientRect().top + scrollY - 10 };
+}
 // a steady viewport height, so a phone's toolbar showing or hiding doesn't nudge the model
 const vh = () => document.documentElement.clientHeight || innerHeight;
 function storyS() {
@@ -341,7 +391,7 @@ function mountStage() {
   const reset = { xray: 0, carts: 0, flow: 0, dims: 0, glass: 0, xrayUser: 1, spinView: 0 };
   if (p === 'home') {
     stage.set(reset);
-    stage.mount($('#stage-fixed'), { mode: 'story', story: { getS: storyS, keys: storyKeys() } });
+    stage.mount($('#stage-fixed'), { mode: 'story', story: { getS: storyS, keys: storyKeys(), band: heroBand } });
   } else if (p === 'purifier' || p === 'filters' || p === 'how-it-works') {
     const host = { purifier: '#v-purifier', filters: '#v-filters', 'how-it-works': '#v-how' }[p];
     const el = $(host);
@@ -379,6 +429,7 @@ function storyFade() {
   const end = $('#story').getBoundingClientRect().bottom;
   const h = vh(), o = Math.max(0, Math.min(1, (end - h * 0.35) / (h * 0.4)));
   sf.style.opacity = o; sf.style.visibility = o < 0.02 ? 'hidden' : 'visible';
+  stage?.pause(st.page === 'home' && o < 0.02);
   sf.classList.toggle('past-hero', chaps.length > 1 && storyS() > 0.45);
 }
 
@@ -388,12 +439,20 @@ function openDialog(kind) {
   const d = $('#dlg');
   $('#dlg-p').textContent = kind === 'cart' ? 'The cart and checkout are part of the live store. Nothing is charged or saved here.' : `On the live store this adds ${kind === 'filters' ? 'the filter set' : 'the purifier'} to your cart. Nothing is charged or saved here.`;
   $('#dlg-live').href = kind === 'filters' ? 'https://purealfilter.com/products/replacement-water-filter' : 'https://purealfilter.com/products/pureal-water-purifier';
-  d.hidden = false; d.dataset.ret = ''; $('#dlg-x').focus();
+  dlgRet = document.activeElement; dlgBg().forEach(el => (el.inert = true));
+  d.hidden = false; $('#dlg-x').focus();
 }
-function closeDialog() { $('#dlg').hidden = true; }
+// while the dialog is open the page behind it can't be reached; closing puts focus back where it was
+let dlgRet = null;
+const dlgBg = () => ['#skip', '#top', '#stage-fixed', '#main', '.foot', '#sbar'].map(s => $(s)).filter(Boolean);
+function closeDialog() {
+  const d = $('#dlg'); if (d.hidden) return;
+  d.hidden = true; dlgBg().forEach(el => (el.inert = false));
+  if (dlgRet && dlgRet.isConnected) dlgRet.focus({ preventScroll: true }); dlgRet = null;
+}
 function setColor(id) {
   st.color = id; syncBuy(); stage?.setColor(id);
-  $$('.viewer .photo').forEach(img => { if (!img.hidden && img.dataset.kind === 'color') img.src = `img/p-${id}.jpg`; });
+  $$('.viewer .photo').forEach(img => { if (!img.hidden && img.dataset.kind === 'color') img.src = `img/p-${id}.webp`; });
 }
 
 document.addEventListener('click', e => {
@@ -403,13 +462,14 @@ document.addEventListener('click', e => {
   if (t.matches('[data-add]')) { openDialog(t.dataset.add); return; }
   if (t.id === 'cart-btn') { openDialog('cart'); return; }
   if (t.id === 'dlg-x') { closeDialog(); return; }
-  if (t.id === 'menu-btn') { const o = !$('#links').classList.contains('open'); $('#links').classList.toggle('open', o); t.setAttribute('aria-expanded', o); return; }
+  if (t.id === 'menu-btn') { const o = !$('#links').classList.contains('open'); $('#links').classList.toggle('open', o); t.setAttribute('aria-expanded', o); if (o) $('#links a')?.focus(); return; }
   if (t.id === 'skip') { $('#main').focus(); return; }
   if (t.matches('[data-pour]')) { if (stage?.pour()) $$('[data-pour]').forEach(b => (b.textContent = 'Pouring')); return; }
   if (t.matches('[data-go]')) { const el = $(`[data-k="${t.dataset.go}"]`); el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); return; }
   if (t.matches('[data-xray]')) { const on = t.dataset.xray === '1'; stage?.set({ xrayUser: on ? 1 : 0 }); $$('[data-xray]').forEach(b => { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }); return; }
-  if (t.matches('.vtools [data-v]')) { $$('.vtools [data-v]', t.parentElement).forEach(b => b.classList.toggle('on', b === t)); showPhoto(t.closest('.gallery').querySelector('.viewer'), ''); applyView(t.dataset.v); return; }
-  if (t.matches('.thumbs [data-photo]')) { const v = t.closest('.gallery').querySelector('.viewer'); $$('[data-photo]', t.parentElement).forEach(b => b.classList.toggle('on', b === t)); showPhoto(v, t.dataset.photo); return; }
+  if (t.matches('.vtools [data-v]')) { $$('.vtools [data-v]', t.parentElement).forEach(b => { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }); showPhoto(t.closest('.gallery').querySelector('.viewer'), ''); applyView(t.dataset.v); return; }
+  if (t.matches('.thumbs [data-photo=""]') && document.documentElement.classList.contains('lite-wait')) { $$('[data-load3d]').forEach(b => (b.hidden = true)); focus3D = true; boot3D(); }
+  if (t.matches('.thumbs [data-photo]')) { const v = t.closest('.gallery').querySelector('.viewer'); $$('[data-photo]', t.parentElement).forEach(b => { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }); showPhoto(v, t.dataset.photo); return; }
   if (t.matches('#pol-tabs [data-pol]')) { showPolicy(t.dataset.pol); return; }
   if (t.matches('.steps.big li') || t.closest('.steps.big li')) return;
   if (t.matches('a[href^="#"]')) {
@@ -419,7 +479,12 @@ document.addEventListener('click', e => {
   }
 });
 $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') closeDialog(); });
-addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#dlg').hidden) closeDialog(); closeMenu(); } });
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('#dlg').hidden) { closeDialog(); return; }
+  const inMenu = $('#links').classList.contains('open') && $('#links').contains(document.activeElement);
+  closeMenu(); if (inMenu) $('#menu-btn').focus();
+});
 document.addEventListener('change', e => {
   const i = e.target;
   if (i.matches('input[data-plan]')) { st.plan[i.dataset.plan] = i.value; syncBuy(); }
@@ -429,14 +494,14 @@ document.addEventListener('input', e => { if (e.target.closest('#fit-form')) fit
 $('#fit-form').addEventListener('submit', e => e.preventDefault());
 $$('.steps.big li').forEach(li => {
   li.tabIndex = 0;
-  const go = () => { $$('.steps.big li').forEach(x => x.classList.toggle('on', x === li)); applyView(li.dataset.v); };
+  const go = () => { $$('.steps.big li').forEach(x => { x.classList.toggle('on', x === li); x.toggleAttribute('aria-current', x === li); }); applyView(li.dataset.v); };
   li.addEventListener('click', go); li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
 });
 function showPhoto(viewer, src) {
   const img = viewer.querySelector('.photo');
   if (!src) { img.hidden = true; viewer.classList.remove('photo-on'); return; }
   img.dataset.kind = src === 'color' ? 'color' : '';
-  img.src = src === 'color' ? `img/p-${st.color}.jpg` : src;
+  img.src = src === 'color' ? `img/p-${st.color}.webp` : src;
   img.alt = viewer.closest('.gallery').querySelector(`[data-photo="${CSS.escape(src)}"]`)?.getAttribute('aria-label') || '';
   img.hidden = false; viewer.classList.add('photo-on');
 }
@@ -454,5 +519,32 @@ if (innerWidth < 700) notes.checked = false;
 document.body.classList.toggle('notes', notes.checked);
 route();
 storyFade();
-loadStage().then(() => { mountStage(); storyFade(); });
+
+// Start the 3D once the page itself has loaded and the browser is idle, so text and photos come first.
+let booted = false, focus3D = false;
+function boot3D() {
+  if (booted) return; booted = true;
+  const root = document.documentElement, wasLite = root.classList.contains('lite-wait');
+  root.classList.remove('lite-wait');
+  // the photo only stays up when someone on a data-saver device asked for the 3D; elsewhere the model just fades in
+  if (wasLite) root.classList.add('poster');
+  loadStage().then(() => {
+    if (!stage) { root.classList.remove('poster'); return; }
+    stage.onFirstFrame = () => {
+      root.classList.add('gl-ready');
+      if (focus3D) { focus3D = false; stage.canvas.focus({ preventScroll: true }); }
+      if (root.classList.contains('poster')) { root.classList.add('poster-out'); setTimeout(() => root.classList.remove('poster', 'poster-out'), 450); }
+    };
+    mountStage(); storyFade();
+  });
+}
+if (TIER === 'none') nogl();
+else if (TIER === 'lite') { document.documentElement.classList.add('lite-wait'); $$('[data-load3d]').forEach(b => (b.hidden = false)); }
+else {
+  const go = () => ('requestIdleCallback' in window ? requestIdleCallback(boot3D, { timeout: 1500 }) : setTimeout(boot3D, 300));
+  if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+  addEventListener('pointerdown', boot3D, { once: true, passive: true });
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-load3d]')) { $$('[data-load3d]').forEach(b => (b.hidden = true)); focus3D = true; boot3D(); } });
+$$('.vtools [data-v], .thumbs [data-photo]').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on')));
 }

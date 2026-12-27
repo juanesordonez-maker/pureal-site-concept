@@ -7,12 +7,8 @@ export const DIM = {
   nozzle: { x: 0, y: 24.0, z: 17.6 }, tray: { y: 2.9, z: 17.6 },
 };
 
-export const COLORS = [
-  { id: 'white', name: 'Pure White', hex: 0xf1eee8, css: '#f1eee8' },
-  { id: 'ivory', name: 'Cream Ivory', hex: 0xeee2c9, css: '#eee2c9' },
-  { id: 'pink', name: 'Light Pink', hex: 0xf1d3cb, css: '#f1d3cb' },
-  { id: 'mint', name: 'Icy Mint', hex: 0xbcdccd, css: '#bcdccd' },
-];
+import { COLORS } from './colors.js';
+export { COLORS };
 
 export const CARTS = [
   { n: '01', name: 'Composite Carbon Block PLUS', site: 'Composite Carbon Filter', job: 'Capture', color: '#3fae8c', z: -7.6 },
@@ -257,7 +253,7 @@ export function buildPurifier(T, opt = {}) {
     const prof = [[0, 0], [2.2, 0], [2.85, 0.22], [3.12, 0.75], [3.2, 1.4], [3.2, 14.15], [3.14, 14.35], [3.2, 14.55], [3.17, 15.25], [2.92, 16.25], [2.35, 16.95], [1.5, 17.32], [0, 17.36]];
     add(new T.LatheGeometry(prof.map(p => V2(...p)), 56), new T.MeshStandardMaterial({ color: 0xfbfbfa, roughness: 0.42 }), g);
     const cap = add(new T.CylinderGeometry(1.25, 1.35, 0.55, 32), new T.MeshStandardMaterial({ color: 0xd9d6d2, roughness: 0.5 }), g); cap.position.y = 17.55;
-    const lab = add(new T.CylinderGeometry(3.218, 3.218, 12.4, 48, 1, true, Math.PI / 2 - 1.3, 2.6), new T.MeshStandardMaterial({ map: cartLabel(T, c), transparent: true, roughness: 0.5 }), g);
+    const lab = add(new T.CylinderGeometry(3.218, 3.218, 12.4, 48, 1, true, Math.PI / 2 - 1.3, 2.6), new T.MeshStandardMaterial({ map: cartLabel(T, c, opt.labelScale || 1), transparent: true, roughness: 0.5 }), g);
     lab.position.y = 7.85;
     g.userData.cart = c; return g;
   });
@@ -296,11 +292,11 @@ export function buildPurifier(T, opt = {}) {
 
 /* printed label, laid out like the real cartridges: "eco" and the number, the name, the cycle, a colored spec panel */
 const INK = { '01': '#1d8a6e', '02': '#1d3b8c', '03': '#c98a00' };
-function cartLabel(T, c) {
-  const W = 1024, H = 1517, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+function cartLabel(T, c, k = 1) {
+  const W = 1024, H = 1517, cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k); const x = cv.getContext('2d');
   const ink = INK[c.n] || c.color, cx = W / 2, cw = 600, L = cx - cw / 2;
   const draw = () => {
-    x.clearRect(0, 0, W, H); x.textBaseline = 'alphabetic';
+    x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, W, H); x.textBaseline = 'alphabetic';
     x.font = '700 250px Inter, Arial, sans-serif'; const nw = x.measureText(c.n).width;
     x.font = 'italic 700 70px Inter, Arial, sans-serif'; const ew = x.measureText('eco').width;
     const gx = cx - (ew + 22 + nw) / 2;

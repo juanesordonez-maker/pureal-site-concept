@@ -1,6 +1,8 @@
 // One WebGL stage for the whole site. It moves between pages: full-screen behind the
 // home story, or inside a framed viewer on the product, filter and how-it-works pages.
-import * as T from 'three';
+// named imports only, so the bundler can leave out the parts of three.js this page never uses
+import { ACESFilmicToneMapping, Box3, BackSide, BoxGeometry, BufferGeometry, CanvasTexture, CatmullRomCurve3, CircleGeometry, Clock, Color, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Float32BufferAttribute, Group, HemisphereLight, InstancedMesh, LatheGeometry, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshDepthMaterial, MeshPhysicalMaterial, MeshStandardMaterial, OrthographicCamera, PMREMGenerator, Path, PerspectiveCamera, PlaneGeometry, RepeatWrapping, SRGBColorSpace, Scene, ShaderMaterial, Shape, ShapeGeometry, SphereGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderTarget, WebGLRenderer } from 'three';
+const T = { ACESFilmicToneMapping, Box3, BackSide, BoxGeometry, BufferGeometry, CanvasTexture, CatmullRomCurve3, CircleGeometry, Clock, Color, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Float32BufferAttribute, Group, HemisphereLight, InstancedMesh, LatheGeometry, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshDepthMaterial, MeshPhysicalMaterial, MeshStandardMaterial, OrthographicCamera, PMREMGenerator, Path, PerspectiveCamera, PlaneGeometry, RepeatWrapping, SRGBColorSpace, Scene, ShaderMaterial, Shape, ShapeGeometry, SphereGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderTarget, WebGLRenderer };
 import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
 import { HorizontalBlurShader } from 'three/addons/HorizontalBlurShader.js';
 import { VerticalBlurShader } from 'three/addons/VerticalBlurShader.js';
@@ -25,16 +27,26 @@ export const VIEWS = {
   back: { az: 2.6, po: 1.32, d: 96, t: [0, 16.5, 0] },
 };
 
-export async function createStage({ logo } = {}) {
+// How much the 3D asks of the device, by tier. app.js picks the tier from the device before
+// anything heavy loads; the frame-time governor below then fine-tunes the resolution live.
+const TIERS = {
+  high: { prStart: 2, prMax: 2, prMin: 1, aa: true, shadow: 512, spin: 1, labels: 1 },
+  mid: { prStart: 1.5, prMax: 2, prMin: 1, aa: true, shadow: 512, spin: 1, labels: 1 },
+  low: { prStart: 1, prMax: 1.5, prMin: 0.75, aa: false, shadow: 256, spin: 0, labels: 0.5 },
+};
+
+export async function createStage({ logo, tier = 'high' } = {}) {
+  const Q = TIERS[tier] || TIERS.high;
   const canvas = document.createElement('canvas');
   canvas.className = 'gl';
-  canvas.setAttribute('aria-label', '3D model of the Pureal purifier. Drag to turn it.');
+  canvas.setAttribute('aria-label', '3D model of the Pureal purifier. Drag or use the arrow keys to turn it.');
   canvas.setAttribute('role', 'img');
   let renderer;
   try {
-    renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer = new T.WebGLRenderer({ canvas, antialias: Q.aa, alpha: true, powerPreference: tier === 'low' ? 'low-power' : 'high-performance' });
   } catch (e) { return null; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  let prCap = Math.min(devicePixelRatio || 1, Q.prStart);
+  renderer.setPixelRatio(prCap);
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.2;
   renderer.outputColorSpace = T.SRGBColorSpace;
@@ -47,7 +59,7 @@ export async function createStage({ logo } = {}) {
   const fill = new T.DirectionalLight(0xeef3ff, 0.45); fill.position.set(-55, 30, 30); scene.add(fill);
   scene.add(new T.HemisphereLight(0xffffff, 0xd9cfc4, 0.3));
 
-  const P = buildPurifier(T, { logo });
+  const P = buildPurifier(T, { logo, labelScale: Q.labels });
   scene.add(P.root);
   P.root.position.z = -1.5;
 
@@ -82,7 +94,7 @@ export async function createStage({ logo } = {}) {
 
   /* contact shadow, rendered from below and blurred (after three.js' contact shadow example) */
   const SH = (() => {
-    const w = 70, h = 70, res = 512, g = new T.Group(); g.position.set(0, 0.02, 1); scene.add(g);
+    const w = 70, h = 70, res = Q.shadow, g = new T.Group(); g.position.set(0, 0.02, 1); scene.add(g);
     const rt = new T.WebGLRenderTarget(res, res), rtB = new T.WebGLRenderTarget(res, res);
     rt.texture.generateMipmaps = rtB.texture.generateMipmaps = false;
     const geo = new T.PlaneGeometry(w, h).rotateX(Math.PI / 2);
@@ -127,7 +139,7 @@ export async function createStage({ logo } = {}) {
     yaw: 0, pitch: 0, zoom: 1, spin: 0,
   };
   const cam = { az: VIEWS.hero.az, po: VIEWS.hero.po, d: VIEWS.hero.d, t: new T.Vector3(...VIEWS.hero.t) };
-  let host = null, Wd = 1, Ht = 1, offX = 0, offY = 0, needSize = true;
+  let host = null, Wd = 1, Ht = 1, offX = 0, offY = 0, needSize = true, forceRender = 2, offMoving = false, snap = true;
 
   // Size changes are applied inside the render loop, right before drawing, so the canvas is
   // never cleared without being redrawn in the same frame (no flashes while a phone's toolbar
@@ -138,10 +150,10 @@ export async function createStage({ logo } = {}) {
     if (!host) return;
     const r = host.getBoundingClientRect(), w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
     // a full-screen canvas on a phone draws at up to 1.75x, which keeps scrolling smooth
-    const pr = Math.min(devicePixelRatio || 1, st.mode === 'story' && w < 700 ? 1.75 : 2);
+    const pr = Math.min(prCap, st.mode === 'story' && w < 700 ? 1.75 : 2);
     if (pr !== renderer.getPixelRatio()) { renderer.setPixelRatio(pr); Wd = 0; }
     if (w !== Wd || h !== Ht || renderer.domElement.width === 300) { Wd = w; Ht = h; renderer.setSize(Wd, Ht, false); }
-    camera.aspect = Wd / Ht; applyOffset();
+    camera.aspect = Wd / Ht; applyOffset(); forceRender = 2;
   }
   function applyOffset() {
     if (offX || offY) camera.setViewOffset(Wd, Ht, -Wd * offX, Ht * offY, Wd, Ht); else camera.clearViewOffset();
@@ -151,12 +163,13 @@ export async function createStage({ logo } = {}) {
   /* ---------- drag to turn, pinch/wheel to zoom in the viewer ---------- */
   // On touch screens a vertical swipe always scrolls the page and never turns the model:
   // the drag only starts once the finger has clearly moved sideways.
-  let drag = null, velY = 0, velP = 0, moved = false;
+  // once someone turns the model themselves, the slow auto-turn stops until the next page
+  let drag = null, velY = 0, velP = 0, moved = false, handled = false;
   const dragging = () => !!(drag && drag.live);
   canvas.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const touch = e.pointerType !== 'mouse';
-    drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, id: e.pointerId, touch, live: !touch };
+    drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, id: e.pointerId, touch, live: !touch }; if (!touch) handled = true;
     moved = false; velY = 0; velP = 0;
     if (!touch) { canvas.setPointerCapture(e.pointerId); canvas.classList.add('drag'); }
   });
@@ -166,7 +179,7 @@ export async function createStage({ logo } = {}) {
       const ax = Math.abs(e.clientX - drag.x0), ay = Math.abs(e.clientY - drag.y0);
       if (ax + ay < 10) return;
       if (ay >= ax * 0.8) { drag = null; return; }
-      drag.live = true; drag.x = e.clientX; drag.y = e.clientY; canvas.classList.add('drag');
+      drag.live = true; handled = true; drag.x = e.clientX; drag.y = e.clientY; canvas.classList.add('drag');
       try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       return;
     }
@@ -182,6 +195,7 @@ export async function createStage({ logo } = {}) {
   canvas.tabIndex = 0;
   canvas.addEventListener('keydown', e => {
     if (e.key === 'ArrowLeft') st.yaw += 0.25; else if (e.key === 'ArrowRight') st.yaw -= 0.25; else if (e.key === 'ArrowUp') st.pitch = clamp(st.pitch - 0.1, -0.5, 0.5); else if (e.key === 'ArrowDown') st.pitch = clamp(st.pitch + 0.1, -0.5, 0.5); else return;
+    handled = true;
     e.preventDefault(); api.onInteract?.();
   });
 
@@ -200,7 +214,7 @@ export async function createStage({ logo } = {}) {
 
   /* ---------- colour ---------- */
   let colFrom = new T.Color(COLORS[0].hex), colTo = colFrom.clone(), colT = 1;
-  function setColor(id, instant) { const c = COLORS.find(x => x.id === id) || COLORS[0]; colFrom.copy(P.body.color); colTo.setHex(c.hex); colT = instant || reduce ? 1 : 0; if (colT === 1) P.body.color.copy(colTo); }
+  function setColor(id, instant) { const c = COLORS.find(x => x.id === id) || COLORS[0]; colFrom.copy(P.body.color); colTo.setHex(c.hex); colT = instant || reduce ? 1 : 0; if (colT === 1) P.body.color.copy(colTo); forceRender = 2; }
 
   /* ---------- loop ---------- */
   const clock = new T.Clock();
@@ -211,6 +225,37 @@ export async function createStage({ logo } = {}) {
     out.t = out.t || new T.Vector3(); out.t.set(A.t[0] + (B.t[0] - A.t[0]) * k, A.t[1] + (B.t[1] - A.t[1]) * k, A.t[2] + (B.t[2] - A.t[2]) * k); return out;
   };
   const goal = { t: new T.Vector3() };
+
+  /* On a phone the hero model has to fit the gap between the header and the first card, whatever the
+     screen height. Measure the model's on-screen height over a full turn and pick the distance and
+     vertical offset that fit it into that gap. Cached until the gap or the canvas size changes. */
+  const skip = new Set([P.glass, P.stream, P.tube]);
+  const corners = [];
+  {
+    const box = new T.Box3(); P.root.updateMatrixWorld(true);
+    P.root.traverse(o => { if (!o.isMesh) return; for (let a = o; a; a = a.parent) if (skip.has(a)) return; box.expandByObject(o, false); });
+    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) corners.push(new T.Vector3(x, y, z).applyMatrix4(P.root.matrixWorld));
+  }
+  const fitCam = new T.PerspectiveCamera(28, 1, 1, 800);
+  let fitKey = '', fitVal = null;
+  function fitHero(v, band) {
+    const key = [Wd, Ht, Math.round(band.top), Math.round(band.bottom), v.az, v.po, v.d].join();
+    if (key === fitKey) return fitVal;
+    fitKey = key; fitVal = null;
+    const gap = band.bottom - band.top; if (gap < 60) return null;
+    const narrow = Wd / Ht < 0.8 ? clamp(0.8 / (Wd / Ht), 1, 2.1) : 1, d0 = 100, t = new T.Vector3(...v.t);
+    fitCam.copy(camera); fitCam.clearViewOffset(); fitCam.aspect = Wd / Ht; fitCam.updateProjectionMatrix();
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < 12; i++) {
+      const az = v.az + (i / 12) * Math.PI * 2, sp = Math.sin(v.po), d = d0 * narrow;
+      fitCam.position.set(t.x + d * sp * Math.sin(az), t.y + d * Math.cos(v.po), t.z + d * sp * Math.cos(az)); fitCam.lookAt(t); fitCam.updateMatrixWorld();
+      for (const c of corners) { const y = (1 - tmp.copy(c).project(fitCam).y) / 2 * Ht; lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    }
+    const k = (hi - lo) / (gap * 0.98), dFit = d0 * k;                  // screen size scales with 1/distance
+    const mid = Ht / 2 + ((lo + hi) / 2 - Ht / 2) / k;                   // model centre on screen at the new distance
+    fitVal = { d: dFit, oy: (mid - (band.top + band.bottom) / 2) / Ht };
+    return fitVal;
+  }
 
   function frame() {
     raf = requestAnimationFrame(frame);
@@ -223,14 +268,23 @@ export async function createStage({ logo } = {}) {
       const A = keys[i], B = keys[i + 1];
       lerpView(A.v, B.v, k, goal); goal.d *= Wd > 900 ? 1.34 : Wd / Ht > 0.8 ? 1.2 : 1.45;
       const mix = n => (A[n] ?? 0) + ((B[n] ?? 0) - (A[n] ?? 0)) * k;
+      const fw = mix('fit'), band = fw > 0.001 && Wd < 700 && st.story.band ? st.story.band() : null, f = band && fitHero(keys[0].v, band);
+      st.fitW = f ? fw : 0; if (f) { goal.d += (f.d - goal.d) * fw; st.fitOY = f.oy; }
       const xu = mix('e') > 0.5 ? 1 : (st.xrayUser ?? 1);
       st.xrayT = mix('x') * xu; st.cartsT = mix('e'); st.flowT = mix('f') * xu; st.dimsT = mix('dim'); st.spin = mix('spin'); st.glassT = mix('g');
       st.offX = mix('offX'); st.offY = mix('offY');
     } else {
       const v = st.view; goal.az = v.az; goal.po = v.po; goal.d = v.d * st.zoom; goal.t.set(...v.t); st.spin = st.spinView || 0;
     }
+    // first frame after a mount or a jump: start in the final pose, so nothing fades in or out on load
+    if (snap) {
+      snap = false;
+      for (const n of ['xray', 'carts', 'flow', 'dims', 'glass']) st[n] = st[n + 'T'];
+      cam.az = goal.az + st.yaw; cam.po = clamp(goal.po + st.pitch, 0.55, 1.62); cam.d = goal.d; cam.t.copy(goal.t);
+      if (st.mode === 'story') { offX = Wd > 900 ? (st.offX ?? 0) : 0; offY = Wd > 900 ? -0.05 : (st.offY ?? 0.1); if (st.fitW) offY += (st.fitOY - offY) * st.fitW; applyOffset(); }
+    }
     if (!dragging()) { st.yaw += velY; velY *= Math.pow(0.03, dt); st.pitch += velP; velP *= Math.pow(0.03, dt); st.pitch = clamp(st.pitch, -0.5, 0.5); }
-    if (!reduce && !dragging()) st.yaw += (st.spin || 0) * dt;
+    if (!reduce && !dragging() && !handled) st.yaw += (st.spin || 0) * Q.spin * dt;
     if (st.mode === 'story' && (st.spin || 0) < 0.02 && !dragging()) { const wrap = Math.round(st.yaw / (Math.PI * 2)) * Math.PI * 2; st.yaw += (wrap - st.yaw) * damp * 0.9; st.pitch *= 1 - damp; }
 
     cam.az += (goal.az + st.yaw - cam.az) * damp; cam.po += (clamp(goal.po + st.pitch, 0.55, 1.62) - cam.po) * damp; cam.d += (goal.d - cam.d) * damp; cam.t.lerp(goal.t, damp);
@@ -239,8 +293,10 @@ export async function createStage({ logo } = {}) {
     camera.position.set(cam.t.x + d * sp * Math.sin(cam.az), cam.t.y + d * Math.cos(cam.po), cam.t.z + d * sp * Math.cos(cam.az));
     camera.lookAt(cam.t);
     if (st.mode === 'story') {
-      const ox = Wd > 900 ? (st.offX ?? 0) : 0, oy = Wd > 900 ? -0.05 : (st.offY ?? 0.1);
-      if (Math.abs(ox - offX) > 0.001 || Math.abs(oy - offY) > 0.001) { offX += (ox - offX) * damp; offY += (oy - offY) * damp; applyOffset(); }
+      const ox = Wd > 900 ? (st.offX ?? 0) : 0;
+      let oy = Wd > 900 ? -0.05 : (st.offY ?? 0.1); if (st.fitW) oy += (st.fitOY - oy) * st.fitW;
+      offMoving = Math.abs(ox - offX) > 0.001 || Math.abs(oy - offY) > 0.001;
+      if (offMoving) { offX += (ox - offX) * damp; offY += (oy - offY) * damp; applyOffset(); }
     }
 
     // states
@@ -275,8 +331,18 @@ export async function createStage({ logo } = {}) {
     }
     if (Math.abs(level - lastLevel) > 0.002) { P.setLevel(level); lastLevel = level; }
 
+    // render only when something on screen changed; an idle model costs nothing
+    const moving = Math.abs(goal.az + st.yaw - cam.az) + Math.abs(cam.d - goal.d) * 0.02 + cam.t.distanceTo(goal.t) * 0.05 > 0.0004
+      || Math.abs(velY) + Math.abs(velP) > 0.0001 || dragging() || !!pour || colT < 1 || needSize
+      || ['xray', 'carts', 'flow', 'dims', 'glass'].some(n => Math.abs(st[n] - st[n + 'T']) > 0.001)
+      || (!handled && !reduce && (st.spin || 0) * Q.spin > 0) || P.tube.material.opacity > 0.01 || shadowDirty > 0 || offMoving || forceRender > 0;
+    if (!moving && idleFrames > 2) return;
+    idleFrames = moving ? 0 : idleFrames + 1;
     if (shadowDirty > 0) { SH.update(); shadowDirty--; }
     renderer.render(scene, camera);
+    if (forceRender > 0) forceRender--;
+    if (api.onFirstFrame) { const f = api.onFirstFrame; api.onFirstFrame = null; f(); }
+    govern(dt);
 
     if (api.onPins) {
       P.root.updateMatrixWorld();
@@ -289,25 +355,46 @@ export async function createStage({ logo } = {}) {
     }
   }
 
-  function start() { if (!running) { running = true; clock.getDelta(); raf = requestAnimationFrame(frame); } }
+  // Frame-time governor: if frames run slow, draw fewer pixels; if there is headroom, go back up.
+  let idleFrames = 0, gN = 0, gT = 0, gGood = 0;
+  function govern(dt) {
+    gN++; gT += dt;
+    if (gN < 45) return;
+    const ms = (gT / gN) * 1000; gN = 0; gT = 0;
+    const max = Math.min(devicePixelRatio || 1, Q.prMax);
+    if (ms > 30 && prCap > Q.prMin) { prCap = Math.max(Q.prMin, +(prCap - 0.25).toFixed(2)); needSize = true; gGood = 0; }
+    else if (ms < 19 && prCap < max) { if (++gGood >= 3) { prCap = Math.min(max, +(prCap + 0.25).toFixed(2)); needSize = true; gGood = 0; } }
+    else gGood = 0;
+  }
+
+  // Draw only while the model can be seen: tab hidden, host scrolled away or story faded out all pause it.
+  let paused = false, onScreen = true;
+  const io = new IntersectionObserver(es => { onScreen = es[es.length - 1].isIntersecting; sync(); }, { rootMargin: '100px' });
+  function sync() { if (host && !paused && onScreen && !document.hidden) start(); else stop(); }
+  function start() { if (!running) { running = true; clock.getDelta(); idleFrames = 0; raf = requestAnimationFrame(frame); } }
   function stop() { running = false; cancelAnimationFrame(raf); }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else if (host) start(); });
+  document.addEventListener('visibilitychange', sync);
 
   const api = {
     canvas, P, renderer, scene, key, fill,
     mount(el, { mode = 'viewer', view = 'hero', story = null, offX: ox = 0, offY: oy = 0 } = {}) {
-      if (host) ro.unobserve(host);
-      host = el; el.prepend(canvas); st.mode = mode; st.story = story;
+      if (host) { ro.unobserve(host); io.unobserve(host); }
+      host = el; el.prepend(canvas); st.mode = mode; st.story = story; onScreen = true; idleFrames = 0; snap = true; handled = false;
       offX = ox; offY = oy; st.yaw = 0; st.pitch = 0; st.zoom = 1;
       if (mode === 'viewer') api.view(view, true);
-      ro.observe(el); needSize = true; start();
+      ro.observe(el); io.observe(el); needSize = true; sync();
     },
-    unmount() { if (host) ro.unobserve(host); host = null; canvas.remove(); stop(); },
+    unmount() { if (host) { ro.unobserve(host); io.unobserve(host); } host = null; canvas.remove(); stop(); },
+    pause(on) { paused = !!on; sync(); },
+    debug: () => ({ handled, yaw: +st.yaw.toFixed(3), spin: st.spin, Wd, Ht, prCap, pr: renderer.getPixelRatio(), cam: { d: +cam.d.toFixed(2), az: +cam.az.toFixed(3), po: +cam.po.toFixed(3) }, goal: { d: +goal.d.toFixed(2) }, offX, offY, running, paused, onScreen, idleFrames, mode: st.mode }),
+    tier,
+    onFirstFrame: null,
     view(name, instant) {
       const v = VIEWS[name] || VIEWS.hero; st.view = v; st.yaw = 0; st.pitch = 0;
       if (instant) { cam.az = v.az; cam.po = v.po; cam.d = v.d; cam.t.set(...v.t); }
+      forceRender = 2;
     },
-    set(o) { for (const k in o) if (k + 'T' in st) st[k + 'T'] = o[k]; else st[k] = o[k]; },
+    set(o) { for (const k in o) if (k + 'T' in st) st[k + 'T'] = o[k]; else st[k] = o[k]; forceRender = 2; },
     pour: startPour, isPouring: () => !!pour,
     setColor,
     snapshot: () => renderer.domElement.toDataURL('image/png'),
