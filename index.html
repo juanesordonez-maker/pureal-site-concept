@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
-<script type="importmap">{"imports":{"three":"./js/three.module.min.js","three/addons/":"./js/addons/"}}</script>
+<link rel="modulepreload" href="js/app.js">
 </head>
 <body>
 <button class="skip" type="button" id="skip">Skip to content</button>
@@ -37,7 +37,7 @@
   </nav>
 </header>
 
-<div class="stage-fixed" id="stage-fixed" aria-hidden="false">
+<div class="stage-fixed" id="stage-fixed" role="region" aria-label="3D purifier">
   <div class="pins" aria-hidden="true">
     <span class="pin" data-pin="in" data-when="flow">From your cold water line</span>
     <span class="pin" data-pin="out" data-when="flow">Into your glass</span>
@@ -47,7 +47,8 @@
     <span class="pin dim" data-pin="w" data-when="dims">4.33 in</span>
     <span class="pin dim" data-pin="h" data-when="dims">13.39 in</span>
   </div>
-  <img class="fallback" src="img/p-white.jpg" alt="Pureal purifier" data-colorimg hidden>
+  <img class="fallback" src="img/p-white.webp" alt="Pureal purifier" data-colorimg hidden decoding="async">
+  <button class="btn ghost load3d" type="button" data-load3d hidden>View in 3D</button>
   <div class="cpick" role="radiogroup" aria-label="Purifier color"><span class="cpick-l" data-colorname>Pure White</span><span class="swatches" data-swatches></span></div>
   <p class="hint" id="hint"><span id="hint-t">Loading the 3D purifier</span></p>
 </div>
@@ -65,7 +66,7 @@
           <a class="btn" href="#purifier">Shop the purifier</a>
           <button class="btn ghost" type="button" data-go="inside">See inside</button>
         </div>
-        <ul class="facts"><li><b>4.33 in</b>wide</li><li><b>0 W</b>no outlet</li><li><b>2 years</b>warranty</li><li><b>30 days</b>to return it, even installed</li></ul>
+        <ul class="ticks"><li>4.33 in wide</li><li>No outlet needed</li><li>2-year warranty</li><li>30-day returns, even installed</li></ul>
         <aside class="note">The first screen is the product itself, live and turnable. Refilling a tank and waiting on slow water are the top complaints in competitor reviews, so the opening line answers both.</aside>
       </div>
     </article>
@@ -131,7 +132,7 @@
 
   <div class="after">
     <section class="band split">
-      <figure><img src="img/life1.jpg" alt="A hand pulls the chrome lever while a glass fills under the nozzle" loading="lazy"></figure>
+      <figure><img src="img/life1.webp" alt="A hand pulls the chrome lever while a glass fills under the nozzle" loading="lazy"></figure>
       <div>
         <h2>One purifier, every use.</h2>
         <p>Use it for morning coffee, pasta water and the bottles before school. Pureal filters whatever you pour, whenever you pour it.</p>
@@ -159,8 +160,9 @@
           <span class="pin num" data-pin="f2" data-when="carts" data-dy="-50"><i>02</i>Purify</span>
           <span class="pin num" data-pin="f3" data-when="carts" data-dy="-22"><i>03</i>Polish</span>
         </div>
-        <img class="photo" alt="" hidden>
-        <img class="fallback" src="img/p-white.jpg" alt="Pureal purifier" data-colorimg hidden>
+        <img class="photo" alt="" hidden loading="lazy" decoding="async">
+        <img class="fallback" src="img/p-white.webp" alt="Pureal purifier" data-colorimg hidden loading="lazy" decoding="async">
+  <button class="btn ghost load3d" type="button" data-load3d hidden>View in 3D</button>
         <div class="cpick" role="radiogroup" aria-label="Purifier color"><span class="cpick-l" data-colorname>Pure White</span><span class="swatches" data-swatches></span></div>
         <p class="vhint">Drag to turn</p>
       </div>
@@ -174,11 +176,11 @@
       </div>
       <div class="thumbs" role="group" aria-label="Photos">
         <button type="button" data-photo="" class="on" aria-label="3D model"><span>3D</span></button>
-        <button type="button" data-photo="color" aria-label="Product photo"><img src="img/p-white.jpg" alt="" data-colorimg></button>
-        <button type="button" data-photo="img/life1.jpg" aria-label="Pouring a glass"><img src="img/life1.jpg" alt=""></button>
-        <button type="button" data-photo="img/filters.jpg" aria-label="Side door open with filters"><img src="img/filters.jpg" alt=""></button>
-        <button type="button" data-photo="img/tray.jpg" aria-label="Magnetic drip tray"><img src="img/tray.jpg" alt=""></button>
-        <button type="button" data-photo="img/colors.jpg" aria-label="All four colors"><img src="img/colors.jpg" alt=""></button>
+        <button type="button" data-photo="color" aria-label="Product photo"><img src="img/th-p-white.webp" alt="" data-colorimg loading="lazy" decoding="async"></button>
+        <button type="button" data-photo="img/life1.webp" aria-label="Pouring a glass"><img src="img/th-life1.webp" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-photo="img/filters.webp" aria-label="Side door open with filters"><img src="img/th-filters.webp" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-photo="img/tray.webp" aria-label="Magnetic drip tray"><img src="img/th-tray.webp" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-photo="img/colors.webp" aria-label="All four colors"><img src="img/th-colors.webp" alt="" loading="lazy" decoding="async"></button>
       </div>
     </div>
     <div class="buy" data-buy="purifier"></div>
@@ -256,16 +258,17 @@
           <span class="pin num" data-pin="f2" data-when="carts" data-dy="-50"><i>02</i>Purify</span>
           <span class="pin num" data-pin="f3" data-when="carts" data-dy="-22"><i>03</i>Polish</span>
         </div>
-        <img class="photo" alt="" hidden>
-        <img class="fallback" src="img/filters.jpg" alt="The purifier with its side door open and three filter cartridges inside" hidden>
+        <img class="photo" alt="" hidden loading="lazy" decoding="async">
+        <img class="fallback" src="img/filters.webp" alt="The purifier with its side door open and three filter cartridges inside" hidden loading="lazy" decoding="async">
+  <button class="btn ghost load3d" type="button" data-load3d hidden>View in 3D</button>
         <p class="vhint">Drag to turn</p>
       </div>
       <div class="thumbs" role="group" aria-label="Photos">
         <button type="button" data-photo="" class="on" aria-label="3D model"><span>3D</span></button>
-        <button type="button" data-photo="img/filters.jpg" aria-label="Filters in place"><img src="img/filters.jpg" alt=""></button>
-        <button type="button" data-photo="img/twist.jpg" aria-label="Changing a filter"><img src="img/twist.jpg" alt=""></button>
-        <button type="button" data-photo="img/mintopen.jpg" aria-label="Icy Mint with the door open"><img src="img/mintopen.jpg" alt=""></button>
-        <button type="button" data-photo="img/f1.jpg" aria-label="Filter close-up"><img src="img/f1.jpg" alt=""></button>
+        <button type="button" data-photo="img/filters.webp" aria-label="Filters in place"><img src="img/th-filters.webp" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-photo="img/twist.webp" aria-label="Changing a filter"><img src="img/th-twist.webp" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-photo="img/mintopen.webp" aria-label="Icy Mint with the door open"><img src="img/th-mintopen.webp" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-photo="img/f1.webp" aria-label="Filter close-up"><img src="img/th-f1.webp" alt="" loading="lazy" decoding="async"></button>
       </div>
     </div>
     <div class="buy" data-buy="filters"></div>
@@ -307,7 +310,8 @@
         <span class="pin" data-pin="in" data-when="flow">Cold water in</span>
         <span class="pin" data-pin="out" data-when="flow">Filtered water out</span>
       </div>
-      <img class="fallback" src="img/filters.jpg" alt="The purifier with its side door open" hidden>
+      <img class="fallback" src="img/filters.webp" alt="The purifier with its side door open" hidden loading="lazy" decoding="async">
+  <button class="btn ghost load3d" type="button" data-load3d hidden>View in 3D</button>
       <div class="cpick" role="radiogroup" aria-label="Purifier color"><span class="cpick-l" data-colorname>Pure White</span><span class="swatches" data-swatches></span></div>
       <p class="vhint">Drag to turn</p>
     </div>
@@ -423,7 +427,7 @@
 <!-- ======================= ABOUT ======================= -->
 <section class="page" data-page="about" aria-label="About us" hidden>
   <div class="about-hero">
-    <img src="img/hero.jpg" alt="Pureal on a round table in warm light" loading="lazy">
+    <img src="img/hero.webp" alt="Pureal on a round table in warm light" loading="lazy">
     <div class="wrap"><h1>Simple life, real moments.</h1><p class="lede">Pureal clears away an everyday hassle so there's more room for what matters.</p></div>
   </div>
   <section class="band wrap two">
@@ -468,7 +472,7 @@
   <div class="wrap hero-sm"><h1>Policies</h1><p class="lede">Pureal is sold in the U.S. by PICOGRAM USA INC.</p></div>
   <section class="band wrap">
     <div class="tabs" role="tablist" aria-label="Policies" id="pol-tabs"></div>
-    <div id="pol-body"></div>
+    <div id="pol-body" role="tabpanel" aria-labelledby="tab-shipping"></div>
     <aside class="note">One legal name, PICOGRAM USA INC., on every policy, the contact page and the footer, as Merchant Center asks. The live return policy says "decide if PICOGRAM USA INC. is right for you", which should name Pureal, and the live shipping policy repeats the returns paragraph about Alaska and Hawaii.</aside>
   </section>
 </section>
@@ -512,13 +516,13 @@
       <nav aria-label="Learn"><b>Learn</b><a href="#how-it-works">How it works</a><a href="#about">About us</a><a href="#faq">FAQ</a></nav>
       <nav aria-label="Help"><b>Help</b><a href="#policies" data-pol="shipping">Shipping</a><a href="#policies" data-pol="returns">Returns</a><a href="#policies" data-pol="warranty">Warranty</a><a href="#policies" data-pol="subscription">Subscription terms</a><a href="#contact">Contact</a></nav>
     </div>
-    <p class="legal">© 2026 PICOGRAM USA INC. · La Mirada, California · contact@purealfilter.com</p>
+    <p class="legal">© 2026 PICOGRAM USA INC., La Mirada, California. <a href="mailto:contact@purealfilter.com">contact@purealfilter.com</a></p>
     <p class="legal concept-note">Site concept by WITHIN, December 2026. <a href="#recommendations">See every recommendation behind it</a>.</p>
   </div>
 </footer>
 
 <div class="sbar" id="sbar" aria-hidden="true">
-  <div class="wrap"><p><b id="sbar-n">Pureal Water Purifier</b><span id="sbar-s">30-day returns, even after it's installed and used</span></p><button class="btn" type="button" id="sbar-b" data-add="purifier" tabindex="-1">Add to cart · <span data-total="purifier"></span></button></div>
+  <div class="wrap"><p><b id="sbar-n">Pureal Water Purifier</b><span id="sbar-s">30-day returns, even after it's installed and used</span></p><button class="btn" type="button" id="sbar-b" data-add="purifier" tabindex="-1">Add to cart <span class="bp" data-total="purifier"></span></button></div>
 </div>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t" hidden>
   <div class="dlg-in">
