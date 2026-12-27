@@ -1,0 +1,275 @@
+// One WebGL stage for the whole site. It moves between pages: full-screen behind the
+// home story, or inside a framed viewer on the product, filter and how-it-works pages.
+import * as T from 'three';
+import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
+import { HorizontalBlurShader } from 'three/addons/HorizontalBlurShader.js';
+import { VerticalBlurShader } from 'three/addons/VerticalBlurShader.js';
+import { buildPurifier, COLORS, DIM } from './purifier.js';
+
+export { COLORS, DIM };
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease = t => t * t * (3 - 2 * t);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+// camera views: azimuth from the front toward the door side, polar angle, distance, target
+export const VIEWS = {
+  hero: { az: 0.92, po: 1.3, d: 96, t: [0, 16.5, 3] },
+  front: { az: 0.0, po: 1.44, d: 92, t: [0, 17, 3] },
+  side: { az: Math.PI / 2, po: 1.4, d: 96, t: [0, 16.5, 2] },
+  inside: { az: 1.38, po: 1.33, d: 92, t: [0, 17, 0] },
+  filters: { az: 1.08, po: 1.28, d: 104, t: [8, 13, 1] },
+  pour: { az: 0.66, po: 1.38, d: 80, t: [0, 15.5, 11] },
+  size: { az: 0.0, po: 1.5, d: 122, t: [0, 18.5, 3] },
+  back: { az: 2.6, po: 1.32, d: 96, t: [0, 16.5, 0] },
+};
+
+export async function createStage({ logo } = {}) {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'gl';
+  canvas.setAttribute('aria-label', '3D model of the Pureal purifier. Drag to turn it.');
+  canvas.setAttribute('role', 'img');
+  let renderer;
+  try {
+    renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch (e) { return null; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.2;
+  renderer.outputColorSpace = T.SRGBColorSpace;
+
+  const scene = new T.Scene();
+  const pmrem = new T.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.03).texture;
+  const camera = new T.PerspectiveCamera(28, 1, 1, 800);
+  const key = new T.DirectionalLight(0xfff3e6, 1.5); key.position.set(32, 66, 62); scene.add(key);
+  const fill = new T.DirectionalLight(0xeef3ff, 0.45); fill.position.set(-55, 30, 30); scene.add(fill);
+  scene.add(new T.HemisphereLight(0xffffff, 0xd9cfc4, 0.3));
+
+  const P = buildPurifier(T, { logo });
+  scene.add(P.root);
+  P.root.position.z = -1.5;
+
+  /* x-ray ghost: keeps the silhouette while the shell fades */
+  const ghostMat = new T.ShaderMaterial({
+    uniforms: { uA: { value: 0 }, uTint: { value: new T.Color(0xf6f2ee) }, uRim: { value: new T.Color(0x2c7ea6) } },
+    vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform float uA; uniform vec3 uTint; uniform vec3 uRim; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2); gl_FragColor = vec4(mix(uTint, uRim, f), (0.05 + 0.75 * f) * uA); }',
+    transparent: true, depthWrite: false, side: T.DoubleSide,
+  });
+  const ghosts = P.shell.filter(m => m.material === P.body).map(m => { const g = new T.Mesh(m.geometry, ghostMat); g.renderOrder = 3; g.visible = false; m.add(g); return g; });
+  const decals = P.shell.filter(m => m.material !== P.body);
+
+  /* dimension lines */
+  const dimMat = new T.LineBasicMaterial({ color: 0x6f6660, transparent: true, opacity: 0, depthTest: false });
+  const seg = pts => { const g = new T.BufferGeometry().setFromPoints(pts.map(p => new T.Vector3(...p))); const l = new T.LineSegments(g, dimMat); l.renderOrder = 7; P.root.add(l); return l; };
+  seg([[-5.5, 36.4, 14], [5.5, 36.4, 14], [-5.5, 35.6, 14], [-5.5, 37.2, 14], [5.5, 35.6, 14], [5.5, 37.2, 14]]);
+  seg([[8.6, 0, 14], [8.6, 34, 14], [7.8, 0, 14], [9.4, 0, 14], [7.8, 34, 14], [9.4, 34, 14]]);
+
+  /* contact shadow, rendered from below and blurred (after three.js' contact shadow example) */
+  const SH = (() => {
+    const w = 70, h = 70, res = 512, g = new T.Group(); g.position.set(0, 0.02, 1); scene.add(g);
+    const rt = new T.WebGLRenderTarget(res, res), rtB = new T.WebGLRenderTarget(res, res);
+    rt.texture.generateMipmaps = rtB.texture.generateMipmaps = false;
+    const geo = new T.PlaneGeometry(w, h).rotateX(Math.PI / 2);
+    const plane = new T.Mesh(geo, new T.MeshBasicMaterial({ map: rt.texture, opacity: 0.62, transparent: true, depthWrite: false }));
+    plane.renderOrder = 1; plane.scale.y = -1; g.add(plane);
+    const blurPlane = new T.Mesh(geo); blurPlane.visible = false; g.add(blurPlane);
+    const cam = new T.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, 0, 24); cam.rotation.x = Math.PI / 2; g.add(cam);
+    const depth = new T.MeshDepthMaterial(); depth.userData.darkness = { value: 1.6 };
+    depth.onBeforeCompile = s => { s.uniforms.darkness = depth.userData.darkness; s.fragmentShader = 'uniform float darkness;\n' + s.fragmentShader.replace('gl_FragColor = vec4( vec3( 1.0 - fragCoordZ ), opacity );', 'gl_FragColor = vec4( vec3( 0.0 ), ( 1.0 - fragCoordZ ) * darkness );'); };
+    depth.depthTest = depth.depthWrite = false;
+    const hb = new T.ShaderMaterial(HorizontalBlurShader), vb = new T.ShaderMaterial(VerticalBlurShader);
+    hb.depthTest = vb.depthTest = false;
+    const blur = amt => {
+      blurPlane.visible = true;
+      blurPlane.material = hb; hb.uniforms.tDiffuse.value = rt.texture; hb.uniforms.h.value = amt / 256;
+      renderer.setRenderTarget(rtB); renderer.render(blurPlane, cam);
+      blurPlane.material = vb; vb.uniforms.tDiffuse.value = rtB.texture; vb.uniforms.v.value = amt / 256;
+      renderer.setRenderTarget(rt); renderer.render(blurPlane, cam);
+      blurPlane.visible = false;
+    };
+    const hide = [];
+    return {
+      group: g, plane, hide,
+      update() {
+        const vis = hide.map(o => o.visible); hide.forEach(o => (o.visible = false)); plane.visible = false;
+        const a = renderer.getClearAlpha(); renderer.setClearAlpha(0);
+        scene.overrideMaterial = depth; renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam); scene.overrideMaterial = null;
+        blur(2.2); blur(0.9);
+        renderer.setRenderTarget(null); renderer.setClearAlpha(a);
+        hide.forEach((o, i) => (o.visible = vis[i])); plane.visible = true;
+      },
+    };
+  })();
+  SH.hide.push(P.tube, P.stream);
+  let shadowDirty = 2;
+
+  /* ---------- state ---------- */
+  const st = {
+    mode: 'viewer', view: VIEWS.hero,
+    xray: 0, xrayT: 0, carts: 0, cartsT: 0, flow: 0, flowT: 0, dims: 0, dimsT: 0, glass: 1, glassT: 1,
+    story: null, // { getS, keys }
+    yaw: 0, pitch: 0, zoom: 1, spin: 0,
+  };
+  const cam = { az: VIEWS.hero.az, po: VIEWS.hero.po, d: VIEWS.hero.d, t: new T.Vector3(...VIEWS.hero.t) };
+  let host = null, Wd = 1, Ht = 1, offX = 0, offY = 0;
+
+  const ro = new ResizeObserver(() => resize());
+  function resize() {
+    if (!host) return;
+    const r = host.getBoundingClientRect(); Wd = Math.max(1, Math.round(r.width)); Ht = Math.max(1, Math.round(r.height));
+    renderer.setSize(Wd, Ht, false); camera.aspect = Wd / Ht;
+    if (offX || offY) camera.setViewOffset(Wd, Ht, -Wd * offX, Ht * offY, Wd, Ht); else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+  }
+
+  /* ---------- drag to turn, pinch/wheel to zoom in the viewer ---------- */
+  let drag = null, velY = 0, velP = 0, moved = false;
+  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; moved = false; canvas.setPointerCapture(e.pointerId); canvas.classList.add('drag'); });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    st.yaw -= dx * 0.009; velY = -dx * 0.009;
+    if (st.mode === 'viewer') { st.pitch = clamp(st.pitch - dy * 0.005, -0.5, 0.5); velP = -dy * 0.005; }
+    if (Math.abs(dx) + Math.abs(dy) > 3) { moved = true; api.onInteract?.(); }
+  });
+  const end = () => { drag = null; canvas.classList.remove('drag'); };
+  canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('dblclick', () => { st.yaw = 0; st.pitch = 0; st.zoom = 1; });
+  canvas.addEventListener('wheel', e => { if (st.mode !== 'viewer' || !e.ctrlKey && !host?.dataset.zoom) return; e.preventDefault(); st.zoom = clamp(st.zoom * (1 + e.deltaY * 0.0012), 0.55, 1.35); }, { passive: false });
+  canvas.tabIndex = 0;
+  canvas.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') st.yaw += 0.25; else if (e.key === 'ArrowRight') st.yaw -= 0.25; else if (e.key === 'ArrowUp') st.pitch = clamp(st.pitch - 0.1, -0.5, 0.5); else if (e.key === 'ArrowDown') st.pitch = clamp(st.pitch + 0.1, -0.5, 0.5); else return;
+    e.preventDefault(); api.onInteract?.();
+  });
+
+  /* ---------- pour ---------- */
+  let pour = null, level = 0.18, lastLevel = -1;
+  function startPour() { if (pour) return false; if (level > 0.9) level = 0.12; pour = { t: 0 }; return true; }
+
+  /* ---------- pins ---------- */
+  const anchors = {
+    in: () => new T.Vector3(0, 3.4, -15.9), out: () => new T.Vector3(0, 24.0, 17.6),
+    f1: () => P.carts[0].position.clone().add(new T.Vector3(0, 18.4, 0)), f2: () => P.carts[1].position.clone().add(new T.Vector3(0, 18.4, 0)), f3: () => P.carts[2].position.clone().add(new T.Vector3(0, 18.4, 0)),
+    lever: () => new T.Vector3(0, 32.6, 21.6), w: () => new T.Vector3(0, 37.6, 14), h: () => new T.Vector3(9.6, 17, 14),
+    tray: () => new T.Vector3(0, 2.9, 22.9), nozzle: () => new T.Vector3(0, 24, 18.9),
+  };
+  const tmp = new T.Vector3();
+
+  /* ---------- colour ---------- */
+  let colFrom = new T.Color(COLORS[0].hex), colTo = colFrom.clone(), colT = 1;
+  function setColor(id, instant) { const c = COLORS.find(x => x.id === id) || COLORS[0]; colFrom.copy(P.body.color); colTo.setHex(c.hex); colT = instant || reduce ? 1 : 0; if (colT === 1) P.body.color.copy(colTo); }
+
+  /* ---------- loop ---------- */
+  const clock = new T.Clock();
+  let running = false, raf = 0;
+  const cartOut = [[15.5, 0.05, -10.2], [15.5, 0.05, 0.2], [15.5, 0.05, 10.6]];
+  const lerpView = (A, B, k, out) => {
+    out.az = A.az + (B.az - A.az) * k; out.po = A.po + (B.po - A.po) * k; out.d = A.d + (B.d - A.d) * k;
+    out.t = out.t || new T.Vector3(); out.t.set(A.t[0] + (B.t[0] - A.t[0]) * k, A.t[1] + (B.t[1] - A.t[1]) * k, A.t[2] + (B.t[2] - A.t[2]) * k); return out;
+  };
+  const goal = { t: new T.Vector3() };
+
+  function frame() {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(clock.getDelta(), 0.05), damp = 1 - Math.exp(-dt * (reduce ? 14 : 4.2));
+
+    // where the camera wants to be
+    if (st.mode === 'story' && st.story) {
+      const { getS, keys } = st.story, s = clamp(getS(), 0, keys.length - 1), i = Math.min(keys.length - 2, Math.floor(s)), k = ease(clamp(s - i));
+      const A = keys[i], B = keys[i + 1];
+      lerpView(A.v, B.v, k, goal); goal.d *= Wd > 900 ? 1.34 : Wd / Ht > 0.8 ? 1.2 : 1.45;
+      const mix = n => (A[n] ?? 0) + ((B[n] ?? 0) - (A[n] ?? 0)) * k;
+      const xu = mix('e') > 0.5 ? 1 : (st.xrayUser ?? 1);
+      st.xrayT = mix('x') * xu; st.cartsT = mix('e'); st.flowT = mix('f') * xu; st.dimsT = mix('dim'); st.spin = mix('spin'); st.glassT = mix('g');
+      st.offX = mix('offX'); st.offY = mix('offY');
+    } else {
+      const v = st.view; goal.az = v.az; goal.po = v.po; goal.d = v.d * st.zoom; goal.t.set(...v.t); st.spin = st.spinView || 0;
+    }
+    if (!drag) { st.yaw += velY; velY *= Math.pow(0.03, dt); st.pitch += velP; velP *= Math.pow(0.03, dt); st.pitch = clamp(st.pitch, -0.5, 0.5); }
+    if (!reduce && !drag) st.yaw += (st.spin || 0) * dt;
+    if (st.mode === 'story' && (st.spin || 0) < 0.02 && !drag) { const wrap = Math.round(st.yaw / (Math.PI * 2)) * Math.PI * 2; st.yaw += (wrap - st.yaw) * damp * 0.9; st.pitch *= 1 - damp; }
+
+    cam.az += (goal.az + st.yaw - cam.az) * damp; cam.po += (clamp(goal.po + st.pitch, 0.55, 1.62) - cam.po) * damp; cam.d += (goal.d - cam.d) * damp; cam.t.lerp(goal.t, damp);
+    const narrow = Wd / Ht < 0.8 ? clamp(0.8 / (Wd / Ht), 1, 2.1) : 1;
+    const d = cam.d * narrow, sp = Math.sin(cam.po);
+    camera.position.set(cam.t.x + d * sp * Math.sin(cam.az), cam.t.y + d * Math.cos(cam.po), cam.t.z + d * sp * Math.cos(cam.az));
+    camera.lookAt(cam.t);
+    if (st.mode === 'story') {
+      const ox = Wd > 900 ? (st.offX ?? 0) : 0, oy = Wd > 900 ? -0.05 : (st.offY ?? 0.1);
+      if (Math.abs(ox - offX) > 0.001 || Math.abs(oy - offY) > 0.001) { offX += (ox - offX) * damp; offY += (oy - offY) * damp; resize(); }
+    }
+
+    // states
+    for (const n of ['xray', 'carts', 'flow', 'dims', 'glass']) st[n] += (st[n + 'T'] - st[n]) * damp;
+    const xr = st.xray, op = 1 - 0.96 * xr;
+    P.body.opacity = op; P.body.depthWrite = op > 0.7; P.body.visible = op > 0.02;
+    const tr = op < 0.995; if (tr !== P.body.transparent) { P.body.transparent = tr; P.body.needsUpdate = true; }
+    decals.forEach(m => (m.material.opacity = op)); P.inner.opacity = Math.min(1, op + 0.35);
+    ghostMat.uniforms.uA.value = xr; ghostMat.uniforms.uTint.value.copy(P.body.color); ghosts.forEach(g => (g.visible = xr > 0.01));
+    const e = ease(clamp(st.carts));
+    P.carts.forEach((c, k) => { c.position.lerpVectors(c.userData.home, tmp.set(...cartOut[k]), e); c.position.y += Math.sin(e * Math.PI) * 6; c.rotation.y = -e * 0.3; });
+    const reveal = clamp(st.flow);
+    P.tube.material.opacity = clamp(reveal * 1.4) * clamp(xr * 1.5) * (1 - clamp(st.carts * 2));
+    P.tube.geometry.setDrawRange(0, Math.floor((P.tube.geometry.index.count * clamp(reveal * 1.15)) / 3) * 3);
+    if (!reduce) P.flowTex.offset.x -= dt * 0.9;
+    dimMat.opacity = clamp(st.dims);
+    P.glass.visible = st.glass > 0.05;
+    if (Math.abs(e - (st._e ?? -1)) > 0.002) { st._e = e; shadowDirty = 1; }
+
+    if (colT < 1) { colT = Math.min(1, colT + dt * 2.5); P.body.color.copy(colFrom).lerp(colTo, ease(colT)); }
+
+    if (pour) {
+      pour.t += dt; const t = pour.t, dur = 2.8;
+      P.lever.rotation.z = -1.0 * clamp(t / 0.28) * (t > dur ? Math.max(0, 1 - (t - dur) / 0.3) : 1);
+      const flowing = t > 0.22 && t < dur;
+      if (flowing) level = Math.min(1, level + dt * 0.24);
+      const top = 24.0, surf = 2.92 + 0.95 + level * 7.2 * 0.98;
+      P.stream.visible = flowing || (t >= dur && t < dur + 0.22);
+      const len = (top - surf) * (t < 0.5 ? clamp((t - 0.22) / 0.28) : 1);
+      P.stream.scale.y = Math.max(0.01, len); P.stream.position.set(0, top - len / 2, 17.6);
+      if (t > dur + 0.35) { pour = null; P.stream.visible = false; P.lever.rotation.z = 0; api.onPourEnd?.(); }
+    }
+    if (Math.abs(level - lastLevel) > 0.002) { P.setLevel(level); lastLevel = level; }
+
+    if (shadowDirty > 0) { SH.update(); shadowDirty--; }
+    renderer.render(scene, camera);
+
+    if (api.onPins) {
+      P.root.updateMatrixWorld();
+      const out = {};
+      for (const k in anchors) {
+        tmp.copy(anchors[k]()).applyMatrix4(P.root.matrixWorld).project(camera);
+        out[k] = { x: (tmp.x + 1) / 2 * Wd, y: (1 - tmp.y) / 2 * Ht, z: tmp.z };
+      }
+      api.onPins(out, { xray: st.xray, carts: st.carts, flow: st.flow, dims: st.dims });
+    }
+  }
+
+  function start() { if (!running) { running = true; clock.getDelta(); raf = requestAnimationFrame(frame); } }
+  function stop() { running = false; cancelAnimationFrame(raf); }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else if (host) start(); });
+
+  const api = {
+    canvas, P, renderer, scene, key, fill,
+    mount(el, { mode = 'viewer', view = 'hero', story = null, offX: ox = 0, offY: oy = 0 } = {}) {
+      if (host) ro.unobserve(host);
+      host = el; el.prepend(canvas); st.mode = mode; st.story = story;
+      offX = ox; offY = oy; st.yaw = 0; st.pitch = 0; st.zoom = 1;
+      if (mode === 'viewer') api.view(view, true);
+      ro.observe(el); resize(); start();
+    },
+    unmount() { if (host) ro.unobserve(host); host = null; canvas.remove(); stop(); },
+    view(name, instant) {
+      const v = VIEWS[name] || VIEWS.hero; st.view = v; st.yaw = 0; st.pitch = 0;
+      if (instant) { cam.az = v.az; cam.po = v.po; cam.d = v.d; cam.t.set(...v.t); }
+    },
+    set(o) { for (const k in o) if (k + 'T' in st) st[k + 'T'] = o[k]; else st[k] = o[k]; },
+    pour: startPour, isPouring: () => !!pour,
+    setColor,
+    snapshot: () => renderer.domElement.toDataURL('image/png'),
+  };
+  setColor('white', true);
+  return api;
+}
