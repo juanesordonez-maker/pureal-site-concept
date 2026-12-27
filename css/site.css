@@ -362,3 +362,15 @@ body[data-page=home] .foot{margin-top:0}
 .slots .slot,.about-slot{padding:18px 20px}
 .two .slot{margin-top:18px}
 .three .slot{border-style:dashed}
+
+/* sticky Add to Cart bar */
+.sbar{position:fixed;inset-inline:0;bottom:0;z-index:35;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .25s ease;visibility:hidden}
+.sbar.show{transform:none;visibility:visible}
+.sbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:10px}
+.sbar p{margin:0;display:grid;min-width:0}
+.sbar b{color:var(--deep);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar span#sbar-s{font-size:13px;color:var(--mute)}
+.sbar .btn{min-height:44px;white-space:nowrap;flex:none}
+body.has-sbar{padding-bottom:72px}
+@media(max-width:560px){.sbar #sbar-s{display:none}.sbar b{font-size:14px}.sbar .btn{padding:0 18px;font-size:14.5px}}
+@media(prefers-reduced-motion:reduce){.sbar{transition:none}}
