@@ -320,8 +320,10 @@ const storyKeys = () => chaps.map(c => {
     pour: { ...base, v: { ...V.pour, d: 64 }, g: 1, offX: 0.12 }, size: { ...base, v: V.size, dim: 1 }, colors: { ...base, v: V.hero, spin: 0.22 }, shop: { ...base, v: V.hero, spin: 0.12 },
   }[k];
 });
+// a steady viewport height, so a phone's toolbar showing or hiding doesn't nudge the model
+const vh = () => document.documentElement.clientHeight || innerHeight;
 function storyS() {
-  const mid = innerHeight * 0.5;
+  const mid = vh() * 0.5;
   let s = 0;
   for (let i = 0; i < chaps.length; i++) {
     const r = chaps[i].getBoundingClientRect(), c = r.top + r.height / 2;
@@ -375,8 +377,9 @@ function storyFade() {
   const sf = $('#stage-fixed');
   if (st.page !== 'home') return;
   const end = $('#story').getBoundingClientRect().bottom;
-  const o = Math.max(0, Math.min(1, (end - innerHeight * 0.35) / (innerHeight * 0.4)));
+  const h = vh(), o = Math.max(0, Math.min(1, (end - h * 0.35) / (h * 0.4)));
   sf.style.opacity = o; sf.style.visibility = o < 0.02 ? 'hidden' : 'visible';
+  sf.classList.toggle('past-hero', chaps.length > 1 && storyS() > 0.45);
 }
 
 /* ---------------- events ---------------- */

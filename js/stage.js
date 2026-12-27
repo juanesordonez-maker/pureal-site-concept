@@ -127,29 +127,56 @@ export async function createStage({ logo } = {}) {
     yaw: 0, pitch: 0, zoom: 1, spin: 0,
   };
   const cam = { az: VIEWS.hero.az, po: VIEWS.hero.po, d: VIEWS.hero.d, t: new T.Vector3(...VIEWS.hero.t) };
-  let host = null, Wd = 1, Ht = 1, offX = 0, offY = 0;
+  let host = null, Wd = 1, Ht = 1, offX = 0, offY = 0, needSize = true;
 
-  const ro = new ResizeObserver(() => resize());
-  function resize() {
+  // Size changes are applied inside the render loop, right before drawing, so the canvas is
+  // never cleared without being redrawn in the same frame (no flashes while a phone's toolbar
+  // shows or hides). The drawing buffer is only reallocated when the size really changes.
+  const ro = new ResizeObserver(() => { needSize = true; });
+  function applySize() {
+    needSize = false;
     if (!host) return;
-    const r = host.getBoundingClientRect(); Wd = Math.max(1, Math.round(r.width)); Ht = Math.max(1, Math.round(r.height));
-    renderer.setSize(Wd, Ht, false); camera.aspect = Wd / Ht;
+    const r = host.getBoundingClientRect(), w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+    // a full-screen canvas on a phone draws at up to 1.75x, which keeps scrolling smooth
+    const pr = Math.min(devicePixelRatio || 1, st.mode === 'story' && w < 700 ? 1.75 : 2);
+    if (pr !== renderer.getPixelRatio()) { renderer.setPixelRatio(pr); Wd = 0; }
+    if (w !== Wd || h !== Ht || renderer.domElement.width === 300) { Wd = w; Ht = h; renderer.setSize(Wd, Ht, false); }
+    camera.aspect = Wd / Ht; applyOffset();
+  }
+  function applyOffset() {
     if (offX || offY) camera.setViewOffset(Wd, Ht, -Wd * offX, Ht * offY, Wd, Ht); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
   }
 
   /* ---------- drag to turn, pinch/wheel to zoom in the viewer ---------- */
+  // On touch screens a vertical swipe always scrolls the page and never turns the model:
+  // the drag only starts once the finger has clearly moved sideways.
   let drag = null, velY = 0, velP = 0, moved = false;
-  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; moved = false; canvas.setPointerCapture(e.pointerId); canvas.classList.add('drag'); });
+  const dragging = () => !!(drag && drag.live);
+  canvas.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const touch = e.pointerType !== 'mouse';
+    drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, id: e.pointerId, touch, live: !touch };
+    moved = false; velY = 0; velP = 0;
+    if (!touch) { canvas.setPointerCapture(e.pointerId); canvas.classList.add('drag'); }
+  });
   canvas.addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.live) {
+      const ax = Math.abs(e.clientX - drag.x0), ay = Math.abs(e.clientY - drag.y0);
+      if (ax + ay < 10) return;
+      if (ay >= ax * 0.8) { drag = null; return; }
+      drag.live = true; drag.x = e.clientX; drag.y = e.clientY; canvas.classList.add('drag');
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      return;
+    }
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
     st.yaw -= dx * 0.009; velY = -dx * 0.009;
-    if (st.mode === 'viewer') { st.pitch = clamp(st.pitch - dy * 0.005, -0.5, 0.5); velP = -dy * 0.005; }
+    if (st.mode === 'viewer' && !drag.touch) { st.pitch = clamp(st.pitch - dy * 0.005, -0.5, 0.5); velP = -dy * 0.005; }
     if (Math.abs(dx) + Math.abs(dy) > 3) { moved = true; api.onInteract?.(); }
   });
-  const end = () => { drag = null; canvas.classList.remove('drag'); };
-  canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  const end = e => { if (e && e.type === 'pointercancel') { velY = 0; velP = 0; } drag = null; canvas.classList.remove('drag'); };
+  canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end); canvas.addEventListener('lostpointercapture', () => { if (drag && drag.live) end(); });
   canvas.addEventListener('dblclick', () => { st.yaw = 0; st.pitch = 0; st.zoom = 1; });
   canvas.addEventListener('wheel', e => { if (st.mode !== 'viewer' || !e.ctrlKey && !host?.dataset.zoom) return; e.preventDefault(); st.zoom = clamp(st.zoom * (1 + e.deltaY * 0.0012), 0.55, 1.35); }, { passive: false });
   canvas.tabIndex = 0;
@@ -188,6 +215,7 @@ export async function createStage({ logo } = {}) {
   function frame() {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(clock.getDelta(), 0.05), damp = 1 - Math.exp(-dt * (reduce ? 14 : 4.2));
+    if (needSize) applySize();
 
     // where the camera wants to be
     if (st.mode === 'story' && st.story) {
@@ -201,9 +229,9 @@ export async function createStage({ logo } = {}) {
     } else {
       const v = st.view; goal.az = v.az; goal.po = v.po; goal.d = v.d * st.zoom; goal.t.set(...v.t); st.spin = st.spinView || 0;
     }
-    if (!drag) { st.yaw += velY; velY *= Math.pow(0.03, dt); st.pitch += velP; velP *= Math.pow(0.03, dt); st.pitch = clamp(st.pitch, -0.5, 0.5); }
-    if (!reduce && !drag) st.yaw += (st.spin || 0) * dt;
-    if (st.mode === 'story' && (st.spin || 0) < 0.02 && !drag) { const wrap = Math.round(st.yaw / (Math.PI * 2)) * Math.PI * 2; st.yaw += (wrap - st.yaw) * damp * 0.9; st.pitch *= 1 - damp; }
+    if (!dragging()) { st.yaw += velY; velY *= Math.pow(0.03, dt); st.pitch += velP; velP *= Math.pow(0.03, dt); st.pitch = clamp(st.pitch, -0.5, 0.5); }
+    if (!reduce && !dragging()) st.yaw += (st.spin || 0) * dt;
+    if (st.mode === 'story' && (st.spin || 0) < 0.02 && !dragging()) { const wrap = Math.round(st.yaw / (Math.PI * 2)) * Math.PI * 2; st.yaw += (wrap - st.yaw) * damp * 0.9; st.pitch *= 1 - damp; }
 
     cam.az += (goal.az + st.yaw - cam.az) * damp; cam.po += (clamp(goal.po + st.pitch, 0.55, 1.62) - cam.po) * damp; cam.d += (goal.d - cam.d) * damp; cam.t.lerp(goal.t, damp);
     const narrow = Wd / Ht < 0.8 ? clamp(0.8 / (Wd / Ht), 1, 2.1) : 1;
@@ -212,7 +240,7 @@ export async function createStage({ logo } = {}) {
     camera.lookAt(cam.t);
     if (st.mode === 'story') {
       const ox = Wd > 900 ? (st.offX ?? 0) : 0, oy = Wd > 900 ? -0.05 : (st.offY ?? 0.1);
-      if (Math.abs(ox - offX) > 0.001 || Math.abs(oy - offY) > 0.001) { offX += (ox - offX) * damp; offY += (oy - offY) * damp; resize(); }
+      if (Math.abs(ox - offX) > 0.001 || Math.abs(oy - offY) > 0.001) { offX += (ox - offX) * damp; offY += (oy - offY) * damp; applyOffset(); }
     }
 
     // states
@@ -272,7 +300,7 @@ export async function createStage({ logo } = {}) {
       host = el; el.prepend(canvas); st.mode = mode; st.story = story;
       offX = ox; offY = oy; st.yaw = 0; st.pitch = 0; st.zoom = 1;
       if (mode === 'viewer') api.view(view, true);
-      ro.observe(el); resize(); start();
+      ro.observe(el); needSize = true; start();
     },
     unmount() { if (host) ro.unobserve(host); host = null; canvas.remove(); stop(); },
     view(name, instant) {
