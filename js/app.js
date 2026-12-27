@@ -192,6 +192,7 @@ function syncBuy() {
   $$('[data-colorname]').forEach(el => (el.textContent = COLORS.find(c => c.id === st.color).name));
   $$('.sw-b').forEach(b => b.setAttribute('aria-checked', b.dataset.color === st.color));
   $$('[data-colorimg]').forEach(im => (im.src = `img/p-${st.color}.jpg`));
+  if (typeof sbarName === 'function') sbarName();
 }
 function renderStatic() {
   $$('[data-buy]').forEach(el => { const where = el.closest('[data-page="home"]') ? 'home' : 'page'; el.innerHTML = buyHTML(el.dataset.buy, where); });
@@ -242,6 +243,30 @@ function fitCheck() {
 const PAGES = ['home', 'purifier', 'filters', 'how-it-works', 'compare', 'about', 'faq', 'policies', 'contact', 'recommendations'];
 const TITLES = { home: 'Pureal site concept', purifier: 'Pureal Water Purifier · concept', filters: 'Replacement filters · Pureal concept', 'how-it-works': 'How it works · Pureal concept', compare: 'Compare · Pureal concept', about: 'About · Pureal concept', faq: 'Questions · Pureal concept', policies: 'Policies · Pureal concept', contact: 'Contact · Pureal concept', recommendations: 'Recommendations · Pureal concept' };
 let pendingScroll = null, pendingPol = null;
+/* sticky Add to Cart bar on product pages, shown once the main button scrolls away */
+let sbarIO = null;
+function sbarFor(page) {
+  const bar = $('#sbar'), btn = $('#sbar-b'), kind = page === 'purifier' || page === 'filters' ? page : null;
+  sbarIO?.disconnect(); sbarIO = null;
+  const show = on => { bar.classList.toggle('show', on); bar.setAttribute('aria-hidden', String(!on)); btn.tabIndex = on ? 0 : -1; };
+  document.body.classList.toggle('has-sbar', !!kind);
+  if (!kind) { show(false); return; }
+  btn.dataset.add = kind; btn.querySelector('[data-total]').dataset.total = kind;
+  $('#sbar-s').textContent = kind === 'purifier' ? 'Returns within 30 days, even after it\'s installed and used' : 'Ships within 1 business day';
+  sbarName(); syncBuy(); show(false);
+  const main = $(`section[data-page="${kind}"] .buy [data-add]`);
+  if (!main) return;
+  let raf = 0;
+  const check = () => { raf = 0; show(main.getBoundingClientRect().bottom < 0); };
+  const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
+  sbarIO = { disconnect: () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); if (raf) cancelAnimationFrame(raf); } };
+  check();
+}
+function sbarName() {
+  const k = $('#sbar-b')?.dataset.add;
+  if (k) $('#sbar-n').textContent = k === 'purifier' ? `Pureal Water Purifier · ${COLORS.find(c => c.id === st.color).name}` : 'Replacement Filter Set';
+}
 function route() {
   const h = location.hash.slice(1);
   const page = h === '' ? 'home' : PAGES.includes(h) ? h : null;
@@ -254,6 +279,7 @@ function route() {
   $$(`.links a[href="#${page}"]`).forEach(a => a.setAttribute('aria-current', 'page'));
   document.title = TITLES[page];
   closeMenu();
+  sbarFor(page);
   if (pendingPol && page === 'policies') { showPolicy(pendingPol); pendingPol = null; }
   if (changed) {
     if (pendingScroll) { const id = pendingScroll; pendingScroll = null; requestAnimationFrame(() => { const el = document.getElementById(id) || $(`[data-k="${id}"]`); el ? el.scrollIntoView({ behavior: 'instant', block: 'start' }) : scrollTo(0, 0); }); }
