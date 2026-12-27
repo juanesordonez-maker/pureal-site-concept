@@ -326,7 +326,7 @@ function applyView(v, instant) {
   if (!stage) return;
   const S = { xray: 0, carts: 0, flow: 0, dims: 0, glass: 0, spinView: 0 };
   if (v === 'inside') Object.assign(S, { xray: 1, flow: 1 });
-  if (v === 'filters') Object.assign(S, { xray: 0.55, carts: 1 });
+  if (v === 'filters' || v === 'filterset') Object.assign(S, { xray: 0.55, carts: 1 });
   if (v === 'pour') Object.assign(S, { glass: 1 });
   if (v === 'hero') S.spinView = 0.12;
   stage.set(S); stage.view(v, instant);

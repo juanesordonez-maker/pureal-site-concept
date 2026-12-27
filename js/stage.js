@@ -19,6 +19,7 @@ export const VIEWS = {
   side: { az: Math.PI / 2, po: 1.4, d: 96, t: [0, 16.5, 2] },
   inside: { az: 1.38, po: 1.33, d: 92, t: [0, 17, 0] },
   filters: { az: 1.08, po: 1.3, d: 92, t: [10, 12, 1] },
+  filterset: { az: 1.06, po: 1.33, d: 80, t: [12, 11, 1] },
   pour: { az: 0.66, po: 1.38, d: 80, t: [0, 15.5, 11] },
   size: { az: 0.0, po: 1.5, d: 122, t: [0, 18.5, 3] },
   back: { az: 2.6, po: 1.32, d: 96, t: [0, 16.5, 0] },
