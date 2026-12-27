@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pureal site concept</title>
+<meta name="claude:search" content="A full website concept for Pureal, the tankless countertop water purifier, made by WITHIN. A live 3D purifier you can turn, see through and pour from leads into product, filter, how it works, compare, about, FAQ, policy and contact pages, plus a page listing every recommendation behind it. Warm cream and taupe brand style with the purifier's four colors. Also a product page mockup, ecommerce site redesign and Merchant Center fix list.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Website concept for Pureal by WITHIN. Not the live store.">
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">{"imports":{"three":"./js/three.module.min.js","three/addons/":"./js/addons/"}}</script>
+</head>
+<body>
+<button class="skip" type="button" id="skip">Skip to content</button>
+
+<header class="top" id="top">
+  <div class="concept">
+    <p><b>Site concept by WITHIN for Pureal.</b> <span class="long">Not the live store, so nothing here can be bought.</span><span class="short">Not the live store.</span> <a href="#recommendations" class="long">What changed and why</a></p>
+    <label class="sw"><input type="checkbox" id="notes-t" checked><span class="knob" aria-hidden="true"></span><span class="long">Strategy notes</span><span class="short">Notes</span></label>
+  </div>
+  <nav class="bar" aria-label="Main">
+    <a class="logo" href="#home" aria-label="Pureal home"><img src="img/logo.png" alt="Pureal" width="119" height="34"></a>
+    <ul class="links" id="links">
+      <li><a href="#purifier">Purifier</a></li>
+      <li><a href="#filters">Filters</a></li>
+      <li><a href="#how-it-works">How it works</a></li>
+      <li><a href="#compare">Compare</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <a class="btn small" href="#purifier" id="nav-shop">Shop</a>
+    <button class="cart" type="button" id="cart-btn" aria-label="Cart, 0 items"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span id="cart-n">0</span></button>
+    <button class="menu" type="button" id="menu-btn" aria-expanded="false" aria-controls="links" aria-label="Menu"><span></span><span></span></button>
+  </nav>
+</header>
+
+<div class="stage-fixed" id="stage-fixed" aria-hidden="false">
+  <div class="pins" aria-hidden="true">
+    <span class="pin" data-pin="in" data-when="flow">From your cold water line</span>
+    <span class="pin" data-pin="out" data-when="flow">Into your glass</span>
+    <span class="pin num" data-pin="f1" data-when="carts" data-dy="-22"><i>01</i>Capture</span>
+    <span class="pin num" data-pin="f2" data-when="carts" data-dy="-22"><i>02</i>Purify</span>
+    <span class="pin num" data-pin="f3" data-when="carts" data-dy="-22"><i>03</i>Polish</span>
+    <span class="pin dim" data-pin="w" data-when="dims">4.33 in</span>
+    <span class="pin dim" data-pin="h" data-when="dims">13.39 in</span>
+  </div>
+  <img class="fallback" src="img/p-white.jpg" alt="Pureal purifier" data-colorimg hidden>
+  <div class="cpick" role="radiogroup" aria-label="Purifier color"><span class="cpick-l" data-colorname>Pure White</span><span class="swatches" data-swatches></span></div>
+  <p class="hint" id="hint"><span id="hint-t">Loading the 3D purifier</span></p>
+</div>
+
+<main id="main" tabindex="-1">
+
+<!-- ======================= HOME ======================= -->
+<section class="page" data-page="home" aria-label="Home">
+  <div class="story" id="story">
+    <article class="chap" data-k="hero">
+      <div class="card">
+        <h1>Filtered water, straight from your tap.</h1>
+        <p class="lede">Pureal sits on your counter, connects to your cold water line and filters as it pours. There's no tank to refill and nothing to plug in.</p>
+        <div class="row">
+          <a class="btn" href="#purifier">Shop the purifier</a>
+          <button class="btn ghost" type="button" data-go="inside">See inside</button>
+        </div>
+        <ul class="facts"><li><b>4.33 in</b>wide</li><li><b>0 W</b>no outlet</li><li><b>2 years</b>warranty</li><li><b>30 days</b>to return it, even installed</li></ul>
+        <aside class="note">The first screen is the product itself, live and turnable. Refilling a tank and waiting on slow water are the top complaints in competitor reviews, so the opening line answers both.</aside>
+      </div>
+    </article>
+
+    <article class="chap" data-k="inside" id="inside">
+      <div class="card">
+        <h2>Three filters and no tank.</h2>
+        <p>Water comes in from your cold line at the back, runs through the three cartridges in order and leaves through the nozzle. Nothing sits in a reservoir between glasses.</p>
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" class="on" data-xray="1" aria-pressed="true">See through it</button>
+          <button type="button" data-xray="0" aria-pressed="false">Solid</button>
+        </div>
+        <aside class="note">Lets shoppers see how tankless works. The cartridge layout and labels follow Pureal's own product photos.</aside>
+      </div>
+    </article>
+
+    <article class="chap" data-k="filters">
+      <div class="card">
+        <h2>Capture, purify, polish.</h2>
+        <ol class="trio">
+          <li style="--c:#3fae8c"><b>Composite Carbon Filter</b><span>A carbon block, first in line.</span></li>
+          <li style="--c:#24408f"><b>Nano Membrane Filter</b><span>An ultrafiltration membrane, second.</span></li>
+          <li style="--c:#f0b21b"><b>Silver Carbon Filter</b><span>A silver carbon block, the last stop before your glass.</span></li>
+        </ol>
+        <p>All three come out together every 6 months. You twist them out and in by hand, with the purifier still on the counter.</p>
+        <a class="link" href="#filters">Replacement filters</a>
+        <aside class="note">Keeps Pureal's Capture, Purify, Polish names and leaves out the "8-stage" count until there's a source behind it.</aside>
+      </div>
+    </article>
+
+    <article class="chap" data-k="pour">
+      <div class="card">
+        <h2>Pull the lever and pour.</h2>
+        <p>Water comes out at the temperature of your cold supply. Pureal runs on your home's water pressure, so there's no pump, no outlet and no hum, and it keeps working in a power outage.</p>
+        <button class="btn" type="button" data-pour>Pour a glass</button>
+        <aside class="note">The chrome lever is the product's most recognizable detail, so the page lets people use it.</aside>
+      </div>
+    </article>
+
+    <article class="chap" data-k="size">
+      <div class="card">
+        <h2>4.33 inches wide.</h2>
+        <p>Slim enough for the space beside the sink, and made to stay out on the counter.</p>
+        <ul class="facts"><li><b>15.94 in</b>long</li><li><b>13.39 in</b>tall</li><li><b>6.6 lb</b></li></ul>
+        <a class="link" href="#how-it-works" data-scroll="fit">Check if it fits your counter</a>
+        <aside class="note">These are the spec-table numbers. Pureal's current "Compact Design" image labels the height 15.9 in, which is the length.</aside>
+      </div>
+    </article>
+
+    <article class="chap" data-k="colors">
+      <div class="card">
+        <h2>Four colors, all in stock.</h2>
+        <div class="swatches" data-swatches role="radiogroup" aria-label="Color"></div>
+        <p>Every color has the same chrome lever, fluted column and magnetic drip tray.</p>
+        <aside class="note">Turning the colors on the live model shows all four without four separate photos.</aside>
+      </div>
+    </article>
+
+    <article class="chap" data-k="shop" id="home-shop">
+      <div class="card buy" data-buy="purifier" data-compact></div>
+    </article>
+  </div>
+
+  <div class="after">
+    <section class="band split">
+      <figure><img src="img/life1.jpg" alt="A hand pulls the chrome lever while a glass fills under the nozzle" loading="lazy"></figure>
+      <div>
+        <h2>One purifier, every use.</h2>
+        <p>Use it for morning coffee, pasta water and the bottles before school. Pureal filters whatever you pour, whenever you pour it.</p>
+        <ul class="ticks">
+          <li>Filtered water on demand, with no tank to fill</li>
+          <li>No electricity, so no outlet near the sink</li>
+          <li>Natural minerals stay in the water</li>
+          <li>Magnetic drip tray comes off for tall bottles</li>
+        </ul>
+        <a class="btn" href="#purifier">Shop the purifier</a>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- ======================= PURIFIER (PDP) ======================= -->
+<section class="page" data-page="purifier" aria-label="Pureal Water Purifier" hidden>
+  <div class="pdp wrap">
+    <div class="gallery">
+      <div class="viewer" id="v-purifier" data-host="purifier" data-view="hero">
+        <div class="pins" aria-hidden="true">
+          <span class="pin" data-pin="in" data-when="flow">Cold water in</span>
+          <span class="pin" data-pin="out" data-when="flow">Filtered water out</span>
+          <span class="pin num" data-pin="f1" data-when="carts" data-dy="-22"><i>01</i>Capture</span>
+          <span class="pin num" data-pin="f2" data-when="carts" data-dy="-22"><i>02</i>Purify</span>
+          <span class="pin num" data-pin="f3" data-when="carts" data-dy="-22"><i>03</i>Polish</span>
+        </div>
+        <img class="photo" alt="" hidden>
+        <img class="fallback" src="img/p-white.jpg" alt="Pureal purifier" data-colorimg hidden>
+        <div class="cpick" role="radiogroup" aria-label="Purifier color"><span class="cpick-l" data-colorname>Pure White</span><span class="swatches" data-swatches></span></div>
+        <p class="vhint">Drag to turn</p>
+      </div>
+      <div class="vtools" role="group" aria-label="Model views">
+        <button type="button" data-v="hero" class="on">3D</button>
+        <button type="button" data-v="front">Front</button>
+        <button type="button" data-v="side">Side</button>
+        <button type="button" data-v="inside">Inside</button>
+        <button type="button" data-v="filters">Filters</button>
+        <button type="button" data-v="pour">Pour</button>
+      </div>
+      <div class="thumbs" role="group" aria-label="Photos">
+        <button type="button" data-photo="" class="on" aria-label="3D model"><span>3D</span></button>
+        <button type="button" data-photo="color" aria-label="Product photo"><img src="img/p-white.jpg" alt="" data-colorimg></button>
+        <button type="button" data-photo="img/life1.jpg" aria-label="Pouring a glass"><img src="img/life1.jpg" alt=""></button>
+        <button type="button" data-photo="img/filters.jpg" aria-label="Side door open with filters"><img src="img/filters.jpg" alt=""></button>
+        <button type="button" data-photo="img/tray.jpg" aria-label="Magnetic drip tray"><img src="img/tray.jpg" alt=""></button>
+        <button type="button" data-photo="img/colors.jpg" aria-label="All four colors"><img src="img/colors.jpg" alt=""></button>
+      </div>
+    </div>
+    <div class="buy" data-buy="purifier"></div>
+  </div>
+
+  <section class="band wrap">
+    <h2 class="sec">What makes it different</h2>
+    <div class="three">
+      <div><h3>No tank</h3><p>Pull the lever and water is filtered as it pours. There's nothing to fill, wait on or clean out.</p></div>
+      <div><h3>No electricity</h3><p>It runs on your water pressure and draws 0 watts. There's no pump, no standby power and no noise.</p></div>
+      <div><h3>Minerals stay</h3><p>Unlike reverse osmosis, Pureal leaves the natural minerals in your water and adds nothing to it.</p></div>
+    </div>
+  </section>
+
+  <section class="band tint wrap-full" id="performance">
+    <div class="wrap">
+      <h2 class="sec">Tested performance</h2>
+      <div class="stats">
+        <div><b>96.7%</b><span>lead reduction</span><small>320 gallons tested</small></div>
+        <div><b>98.67%</b><span>PFOA reduction</span><small>200 gallons tested</small></div>
+        <div><b>98%</b><span>chlorine reduction</span><small>300 gallons tested</small></div>
+      </div>
+      <p class="fine">In-house testing by the Picogram R&amp;D Center (report PICO-2026-003, November 3, 2026) on one PPA-300 sample at 0.5 GPM, 21 to 23°C, pH 7.5 to 7.6, using a method referencing NSF/ANSI 53. This is not an NSF or third-party certification. Gallon figures are not a filter life rating, and results vary with water and use. <a href="https://purealfilter.com/pages/performance-certifications" rel="noopener">Read the test report on purealfilter.com</a></p>
+      <aside class="note">Shows PFOA only, as measured in the report, and no microplastics figure (the report estimates it but didn't test it). The disclosure sits next to the numbers, which is what Merchant Center reviewers look for.</aside>
+    </div>
+  </section>
+
+  <section class="band wrap two">
+    <div>
+      <h2 class="sec">In the box</h2>
+      <ul class="box">
+        <li><b>Pureal Water Purifier</b></li>
+        <li><b>6-month filter set</b>three cartridges, already inside</li>
+        <li><b>Installation kit</b></li>
+        <li><b>Universal fitting adapter</b></li>
+        <li><b>Magnetic drip tray</b></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="sec">Specifications</h2>
+      <dl class="spec" data-spec="purifier"></dl>
+    </div>
+  </section>
+
+  <section class="band wrap two">
+    <div>
+      <h2 class="sec">Your first year</h2>
+      <div class="ledger" id="ledger"></div>
+      <p class="fine">The first filter set comes in the box. The plan's first $59.99 set ships 6 months after you buy.</p>
+    </div>
+    <div class="reviews">
+      <h2 class="sec">Reviews</h2>
+      <div class="slot">
+        <p><b>Reviews from verified purealfilter.com buyers appear here.</b></p>
+        <p>Each one shows the reviewer's first name, the date and a verified-buyer badge.</p>
+      </div>
+      <aside class="note">Merchant Center flagged 389 reviews against a store that's a few weeks old. Showing only verified-buyer reviews, with dates, removes that risk.</aside>
+    </div>
+  </section>
+
+  <section class="band wrap">
+    <h2 class="sec">Questions</h2>
+    <div class="faq" data-faq="purifier"></div>
+    <a class="link" href="#faq">All questions</a>
+  </section>
+</section>
+
+<!-- ======================= FILTERS ======================= -->
+<section class="page" data-page="filters" aria-label="Replacement filter set" hidden>
+  <div class="pdp wrap">
+    <div class="gallery">
+      <div class="viewer" id="v-filters" data-host="filters" data-view="filters">
+        <div class="pins" aria-hidden="true">
+          <span class="pin num" data-pin="f1" data-when="carts" data-dy="-22"><i>01</i>Capture</span>
+          <span class="pin num" data-pin="f2" data-when="carts" data-dy="-22"><i>02</i>Purify</span>
+          <span class="pin num" data-pin="f3" data-when="carts" data-dy="-22"><i>03</i>Polish</span>
+        </div>
+        <img class="photo" alt="" hidden>
+        <img class="fallback" src="img/filters.jpg" alt="The purifier with its side door open and three filter cartridges inside" hidden>
+        <p class="vhint">Drag to turn</p>
+      </div>
+      <div class="thumbs" role="group" aria-label="Photos">
+        <button type="button" data-photo="" class="on" aria-label="3D model"><span>3D</span></button>
+        <button type="button" data-photo="img/filters.jpg" aria-label="Filters in place"><img src="img/filters.jpg" alt=""></button>
+        <button type="button" data-photo="img/twist.jpg" aria-label="Changing a filter"><img src="img/twist.jpg" alt=""></button>
+        <button type="button" data-photo="img/mintopen.jpg" aria-label="Icy Mint with the door open"><img src="img/mintopen.jpg" alt=""></button>
+        <button type="button" data-photo="img/f1.jpg" aria-label="Filter close-up"><img src="img/f1.jpg" alt=""></button>
+      </div>
+    </div>
+    <div class="buy" data-buy="filters"></div>
+  </div>
+
+  <section class="band wrap">
+    <h2 class="sec">The three filters</h2>
+    <div class="carts" data-carts></div>
+  </section>
+
+  <section class="band wrap two">
+    <div>
+      <h2 class="sec">Changing them</h2>
+      <ol class="steps">
+        <li><b>Open the side door.</b>The purifier stays where it is on the counter.</li>
+        <li><b>Twist each used cartridge out.</b>All three come out together.</li>
+        <li><b>Twist the new ones in.</b>Match the numbers: 01, 02 and 03.</li>
+        <li><b>Close the door and pour.</b>No technician and no service visit.</li>
+      </ol>
+      <a class="link" href="https://purealfilter.com/pages/installation-video" rel="noopener">Watch the video on purealfilter.com</a>
+    </div>
+    <div>
+      <h2 class="sec">Filter set details</h2>
+      <dl class="spec" data-spec="filters"></dl>
+      <aside class="note">Today the filter page repeats the purifier's size, weight and box contents. Merchant Center checks that a product page describes the product in the feed, so this page carries the filter's own details. The size and weight are slots for Pureal to fill.</aside>
+    </div>
+  </section>
+</section>
+
+<!-- ======================= HOW IT WORKS ======================= -->
+<section class="page" data-page="how-it-works" aria-label="How it works" hidden>
+  <div class="wrap hero-sm">
+    <h1>How Pureal works</h1>
+    <p class="lede">From your water line to your glass, in four parts.</p>
+  </div>
+  <div class="wrap how">
+    <div class="viewer tall" id="v-how" data-host="how" data-view="inside">
+      <div class="pins" aria-hidden="true">
+        <span class="pin" data-pin="in" data-when="flow">Cold water in</span>
+        <span class="pin" data-pin="out" data-when="flow">Filtered water out</span>
+      </div>
+      <img class="fallback" src="img/filters.jpg" alt="The purifier with its side door open" hidden>
+      <div class="cpick" role="radiogroup" aria-label="Purifier color"><span class="cpick-l" data-colorname>Pure White</span><span class="swatches" data-swatches></span></div>
+      <p class="vhint">Drag to turn</p>
+    </div>
+    <ol class="steps big" id="how-steps">
+      <li data-v="inside" class="on"><b>It connects to your cold water line.</b>The installation kit and universal fitting adapter in the box connect Pureal to your home's cold water line. Where existing openings are used, there's no drilling, and the design works for renters.</li>
+      <li data-v="filters"><b>Water runs through three filters.</b>Capture, purify, polish, in that order. Nothing is stored in a tank.</li>
+      <li data-v="pour"><b>You pull the lever.</b>Filtered water comes out at the temperature of your cold supply, on water pressure alone.</li>
+      <li data-v="side"><b>You change the filters every 6 months.</b>All three at once, by hand, through the side door.</li>
+    </ol>
+  </div>
+  <section class="band wrap two" id="fit">
+    <div>
+      <h2 class="sec">Will it fit?</h2>
+      <p>Measure the spot where it will sit. Pureal is 4.33 in wide, 13.39 in tall and 15.94 in long, drip tray included.</p>
+      <form class="fit" id="fit-form" novalidate>
+        <label for="fit-w">Width available <span>in</span></label><input id="fit-w" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 8">
+        <label for="fit-h">Height under the cabinet <span>in</span></label><input id="fit-h" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 18">
+        <label for="fit-d">Counter depth <span>in</span></label><input id="fit-d" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 25">
+      </form>
+      <div class="fitout" id="fit-out" aria-live="polite"></div>
+      <p class="fine">Leave room on the door side so the door can open when you change filters, and room above for the lever.</p>
+    </div>
+    <div>
+      <h2 class="sec">Installation</h2>
+      <p>Everything you need is in the box. Pureal connects to your existing cold water line with the included kit and universal fitting adapter, so there's nothing else to buy.</p>
+      <a class="btn ghost" href="https://purealfilter.com/pages/installation-video" rel="noopener">Watch the installation video</a>
+      <aside class="note">Ben's "Will it fit" idea, built as a working check. It uses the spec-table size only and leaves out installation and filter-change times until Pureal can back them.</aside>
+    </div>
+  </section>
+</section>
+
+<!-- ======================= COMPARE ======================= -->
+<section class="page" data-page="compare" aria-label="Compare" hidden>
+  <div class="wrap hero-sm">
+    <h1>Pureal next to tank purifiers</h1>
+    <p class="lede">Most countertop purifiers hold water in a tank and need an outlet. Pureal filters as it pours.</p>
+  </div>
+  <section class="band wrap">
+    <div class="scroll"><table class="cmp" id="cmp"></table></div>
+    <p class="fine">From each brand's product page in December 2026: AquaTru Classic, Waterdrop M6SL and Aquasana Clean Water Machine. Check their sites for current details. Certifications differ by brand and model.</p>
+    <aside class="note">Compares how each one is used and what each brand promises, which is where Pureal leads. It doesn't compare filtration claims, where competitors hold NSF certifications and Pureal has in-house tests.</aside>
+  </section>
+  <section class="band wrap">
+    <div class="three">
+      <div><h3>No refilling</h3><p>Pureal is connected to the line, so it's always ready, with no tank to fill by hand at the sink.</p></div>
+      <div><h3>No waiting</h3><p>Pureal filters while you pour, so you don't wait on a tank to filter a batch.</p></div>
+      <div><h3>No outlet</h3><p>Pureal uses 0 watts, so it can sit anywhere near the water line.</p></div>
+    </div>
+  </section>
+</section>
+
+<!-- ======================= ABOUT ======================= -->
+<section class="page" data-page="about" aria-label="About us" hidden>
+  <div class="about-hero">
+    <img src="img/hero.jpg" alt="Pureal on a round table in warm light" loading="lazy">
+    <div class="wrap"><h1>Simple life, real moments.</h1><p class="lede">Pureal clears away an everyday hassle so there's more room for what matters.</p></div>
+  </div>
+  <section class="band wrap two">
+    <div>
+      <h2 class="sec">Who we are</h2>
+      <p>Pureal is a home water brand of Picogram, a water filtration company based in Incheon, South Korea. Pureal purifiers are made in Korea by Picogram.</p>
+      <p>In the United States, Pureal is owned and operated by <b>PICOGRAM USA INC.</b>, based in La Mirada, California, and established by Picogram with a U.S. partner in 2026. PICOGRAM USA INC. handles sales, customer support, warranty and returns for Pureal in the U.S.</p>
+    </div>
+    <div>
+      <h2 class="sec">About Picogram</h2>
+      <div class="stats small">
+        <div><b>26</b><span>years in water filtration</span></div>
+        <div><b>49</b><span>countries served</span></div>
+        <div><b>6M+</b><span>units sold</span></div>
+        <div><b>112</b><span>patents and certifications</span></div>
+      </div>
+      <p class="fine">Figures are Picogram's, across all its products. Picogram operates under ISO 9001 (quality) and ISO 14001 (environmental) certified management systems. These cover the company's systems, not individual products.</p>
+      <aside class="note">Every credential names Picogram, as our October audit asked, so none of them reads as a claim about this product or this new U.S. store.</aside>
+    </div>
+  </section>
+  <section class="band tint wrap-full">
+    <div class="wrap">
+      <h2 class="sec">What we believe</h2>
+      <div class="three">
+        <div><h3>True essence</h3><p>We take away unnecessary burdens so your day can flow the way you want it to.</p></div>
+        <div><h3>Pure standard</h3><p>We focus on what's essential, so you can trust your water even where you can't see it.</p></div>
+        <div><h3>Lasting value</h3><p>We aim for convenience that holds up over time, and satisfaction that grows the longer you use it.</p></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- ======================= FAQ ======================= -->
+<section class="page" data-page="faq" aria-label="Questions" hidden>
+  <div class="wrap hero-sm"><h1>Questions</h1></div>
+  <section class="band wrap"><div class="faq" data-faq="all"></div></section>
+</section>
+
+<!-- ======================= POLICIES ======================= -->
+<section class="page" data-page="policies" aria-label="Policies" hidden>
+  <div class="wrap hero-sm"><h1>Policies</h1><p class="lede">Pureal is sold in the U.S. by PICOGRAM USA INC.</p></div>
+  <section class="band wrap">
+    <div class="tabs" role="tablist" aria-label="Policies" id="pol-tabs"></div>
+    <div id="pol-body"></div>
+    <aside class="note">One legal name, PICOGRAM USA INC., on every policy, the contact page and the footer, as Merchant Center asks. The live return policy says "decide if PICOGRAM USA INC. is right for you", which should name Pureal, and the live shipping policy repeats the returns paragraph about Alaska and Hawaii.</aside>
+  </section>
+</section>
+
+<!-- ======================= CONTACT ======================= -->
+<section class="page" data-page="contact" aria-label="Contact" hidden>
+  <div class="wrap hero-sm"><h1>Contact</h1><p class="lede">Questions about an order, installation or filters? Email us and we'll help.</p></div>
+  <section class="band wrap two">
+    <div>
+      <h2 class="sec">Email</h2>
+      <p class="big"><a href="mailto:contact@purealfilter.com">contact@purealfilter.com</a></p>
+      <p class="fine">For a return or warranty claim, include your order number. Photos or a short video help with damaged or defective items.</p>
+    </div>
+    <div>
+      <h2 class="sec">Company</h2>
+      <p><b>PICOGRAM USA INC.</b><br>La Mirada, California</p>
+      <p class="fine">PICOGRAM USA INC. owns and operates Pureal in the U.S. and handles sales, support, warranty and returns.</p>
+    </div>
+  </section>
+</section>
+
+<!-- ======================= RECOMMENDATIONS ======================= -->
+<section class="page" data-page="recommendations" aria-label="Recommendations" hidden>
+  <div class="wrap hero-sm">
+    <h1>Everything we recommended, and where it lives</h1>
+    <p class="lede">Every recommendation WITHIN has made to Pureal, from the October site audit to the December Merchant Center review, with where this concept puts it into practice.</p>
+  </div>
+  <section class="band wrap">
+    <div class="legend"><span class="st in">In this concept</span><span class="st todo">Pureal to do</span><span class="st done">Done on the live site</span></div>
+    <div id="recos"></div>
+  </section>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="fcols">
+      <div><img src="img/logo.png" alt="Pureal" width="105" height="30"><p>Filtered water, straight from your tap.</p></div>
+      <nav aria-label="Shop"><b>Shop</b><a href="#purifier">Purifier</a><a href="#filters">Replacement filters</a><a href="#compare">Compare</a></nav>
+      <nav aria-label="Learn"><b>Learn</b><a href="#how-it-works">How it works</a><a href="#about">About us</a><a href="#faq">FAQ</a></nav>
+      <nav aria-label="Help"><b>Help</b><a href="#policies" data-pol="shipping">Shipping</a><a href="#policies" data-pol="returns">Returns</a><a href="#policies" data-pol="warranty">Warranty</a><a href="#policies" data-pol="subscription">Subscription terms</a><a href="#contact">Contact</a></nav>
+    </div>
+    <p class="legal">© 2026 PICOGRAM USA INC. · La Mirada, California · contact@purealfilter.com</p>
+    <p class="legal concept-note">Site concept by WITHIN, December 2026. <a href="#recommendations">See every recommendation behind it</a>.</p>
+  </div>
+</footer>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t" hidden>
+  <div class="dlg-in">
+    <h2 id="dlg-t">This is a concept</h2>
+    <p id="dlg-p">On the live store this adds the purifier to your cart. Nothing is charged or saved here.</p>
+    <div class="row"><a class="btn" href="https://purealfilter.com/products/pureal-water-purifier" rel="noopener" id="dlg-live">Go to purealfilter.com</a><button class="btn ghost" type="button" id="dlg-x">Keep looking</button></div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
