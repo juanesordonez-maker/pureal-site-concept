@@ -58,11 +58,13 @@ const CARTS = [
 const FAQ = [
   ['Does Pureal have a tank?', 'No. Pureal connects to your cold water line and filters water as it pours, so there\'s no tank to fill, wait on or clean.'],
   ['Does it need to be plugged in?', 'No. It runs on your home\'s water pressure and uses 0 watts, so there\'s no outlet, pump or standby power. It keeps filtering during a power outage.'],
-  ['Does it make hot or cold water?', 'No. Water comes out at the temperature of your cold supply. For chilled water, fill a pitcher and keep it in the fridge.'],
-  ['How is it installed?', 'It connects to your existing cold water line with the installation kit and universal fitting adapter in the box. Where existing openings are used, there\'s no drilling, and the design works for renters. <a href="https://purealfilter.com/pages/installation-video" rel="noopener">Watch the installation video</a>.'],
-  ['How often do the filters need changing, and what do they cost?', 'Every 6 months, all three at once. A filter set is $79.99, or $59.99 on the filter plan, which comes to $119.98 a year. Filters are the only ongoing cost.'],
+  ['Does it make hot or cold water?', 'No. Water comes out at the temperature of your cold supply. Connect it to the cold line only, because hot water can damage it. For chilled water, fill a pitcher and keep it in the fridge.'],
+  ['How is it installed?', 'It connects to your existing cold water line with the installation kit and universal fitting adapter in the box. If you use the existing openings, there\'s no drilling, and the design works for renters. <a href="https://purealfilter.com/pages/installation-video" rel="noopener">Watch the installation video</a>.'],
+  ['Do I need a plumber?', 'Pureal is made to be set up at home with the kit in the box, and the installation video shows each step. If you\'d rather not work under the sink, a plumber or handyman can follow the same video.'],
+  ['Can I still use my faucet?', 'Yes. The adapter fits on the cold water valve and your faucet line goes back on top, so your faucet stays connected.'],
+  ['How often do the filters need changing, and what do they cost?', 'Every 6 months, all three at once, based on a family of four using about 10 liters (2.6 gallons) a day. Heavier use means changing them sooner. A filter set is $79.99, or $59.99 on the filter plan, which comes to $119.98 a year. Filters are the only ongoing cost.'],
   ['Can I change the filters myself?', 'Yes. Open the side door, twist each used cartridge out and twist the new one in. No technician or service visit is needed.'],
-  ['Does it remove minerals?', 'No. Pureal keeps the natural minerals in your water. That\'s the practical difference from reverse osmosis, which removes minerals along with contaminants. Nothing is added to the water.'],
+  ['Is it reverse osmosis? Does it remove minerals?', 'No. Pureal keeps the natural minerals in your water. That\'s the practical difference from reverse osmosis, which removes minerals along with contaminants. Nothing is added to the water.'],
   ['What does it reduce?', 'In Picogram\'s in-house testing (report PICO-2026-003), lead by 96.7%, PFOA by 98.67% and chlorine by 98%. This isn\'t an NSF or third-party certification, and results vary with water and use. <a href="#purifier" data-scroll="performance">See the test details</a>.'],
   ['Is Pureal NSF certified?', 'No. Pureal\'s figures come from in-house testing by Picogram\'s R&amp;D Center, using a method referencing NSF/ANSI 53. Picogram\'s ISO 9001 and ISO 14001 certifications cover its management systems, not individual products.'],
   ['Can I return it after installing it?', 'Yes. You have 30 days from delivery, even if it\'s been opened, installed and used. Email contact@purealfilter.com to start a return. Once it\'s approved, we send a prepaid label, and there\'s no restocking fee.'],
@@ -70,19 +72,21 @@ const FAQ = [
   ['How fast does it ship?', 'Orders ship within 1 business day. Standard delivery arrives within 5 business days of ordering and is free on orders of $100 or more ($15 under $100). Express arrives within 3 business days for $25. We ship within the U.S.'],
   ['How does the filter plan work?', 'You\'re invoiced every 6 months from your purchase date, and a new filter set ships once the invoice is paid. You can cancel anytime.'],
   ['What colors does it come in?', 'Pure White, Cream Ivory, Light Pink and Icy Mint. All four are in stock.'],
+  ['Why is my first glass cloudy?', 'You may see tiny air bubbles at first. That\'s normal, and it clears as you use it.'],
+  ['Why does my kettle leave white marks?', 'Pureal keeps the natural minerals in your water. When you boil it, some can stay behind in the kettle, as they do with tap water.'],
   ['Where is it made?', 'In Korea, by Picogram. PICOGRAM USA INC. sells and supports Pureal in the U.S.'],
 ];
-const FAQ_PDP = [0, 1, 3, 4, 6, 9];
+const FAQ_PDP = [0, 1, 3, 5, 6, 8, 11];
 
 const CMP = {
-  cols: ['Pureal', 'AquaTru Classic', 'Waterdrop M6SL', 'Aquasana Clean Water Machine'],
+  cols: ['Pureal', 'Other brands'],
   rows: [
-    ['How you get water', 'Pull the lever. It filters as it pours.', 'Fill the tank, press a button, pour.', 'Fill the feed tank.', 'Fill the tank.'],
-    ['Water tank', 'None', 'Yes', '135 oz', '64 oz'],
-    ['Power', '0 W, no outlet', '120 V wall plug', 'Electricity required', 'Plugs in'],
-    ['Width', '4.33 in', '12 in', 'Not listed', '7.96 in'],
-    ['Warranty', '2 years', '1 year', '1 year', '1 year'],
-    ['Returns', '30 days, even installed and used', '30-day money back', '30 days', '90-day guarantee'],
+    ['Getting a glass', 'Pull the lever. It filters as it pours.', 'Fill a tank at the sink first, then pour.'],
+    ['Tank to refill', 'None', 'Yes'],
+    ['Power', 'None. It uses 0 W, so no outlet', 'Plugs into an outlet'],
+    ['Width', '4.33 in', 'About 8 to 12 in'],
+    ['Warranty', '2 years', '1 year'],
+    ['Returns', '30 days, even after it\'s installed and used', '30 to 90 days, terms vary'],
   ],
 };
 
@@ -113,6 +117,12 @@ const POL = [
 ];
 
 const RECOS = [
+  { g: 'Landing page concepts', s: 'We combined our December pages for shoppers new to the brand, shoppers who need the explainer and shoppers weighing options into this one site.', items: [
+    ['in', 'Meet Pureal, for shoppers new to the brand', 'The home page leads with the product, then everyday uses, the four colors, the three filters with Picogram\'s test results and a buy box with returns and the warranty beside it. Picogram\'s story is on About.', '#home'],
+    ['in', 'How Pureal works, for shoppers who need the explainer', 'Water from the cold line, through the adapter and three filters, to the glass. Then the setup steps, what\'s in the box, a fit check and the filter change.', '#how-it-works'],
+    ['in', 'How Pureal compares, for shoppers weighing options', 'Pureal next to countertop tank purifiers and filter pitchers, by how each is used and what each brand promises, without naming other brands.', '#compare'],
+    ['todo', 'Add what only Pureal can supply', 'Which valves and faucets the adapter fits, the hose length, moving it when you rent, verified reviews with photos and a photo of the team. Each has a marked slot in this concept.', ''],
+  ] },
   { g: 'Merchant Center review', s: 'From our December 15 audit. We suggest requesting the review once the promos are over, so the pages show regular prices and these fixes have time to go live.', items: [
     ['in', 'Show $399.99 as the price on load, with the subscription as its own option', 'Subscribe & Save can stay selected. Turn off "Show strikethrough price" in the Recharge widget and remove the crossed-out price from the sticky Add to Cart bar. Same on the filter page with $79.99.', '#purifier'],
     ['todo', 'Remove "20% OFF" from the product images in the feed', 'Google doesn\'t allow promotional text on product images. This concept uses clean photos and keeps offers on the page.', ''],
@@ -123,11 +133,11 @@ const RECOS = [
     ['todo', 'Fix three Merchant Center settings', 'Standard delivery shows 2 to 6 business days while the site says within 5. A third shipping policy ("Custom_rate") says there\'s no shipping under $100 while the site charges $15. The checkout link (purealfilter.com/cart/{id}:1) opens a page that doesn\'t exist: fix it or choose "Don\'t include a link to cart or checkout".', ''],
   ] },
   { g: 'Conversion', s: 'Our December 14 checkout read found that most Meta shoppers who reach checkout leave without buying, and that what would reassure them is hard to find.', items: [
-    ['in', 'Put returns and the warranty right under Add to Cart', 'Pureal takes returns for 30 days even after install and use, and its 2-year warranty is twice what AquaTru, Waterdrop and Aquasana offer. Today both sit in the footer and a collapsed tab. Showing them inside checkout needs Shopify Plus.', '#purifier'],
+    ['in', 'Put returns and the warranty right under Add to Cart', 'Pureal takes returns for 30 days even after install and use, and its 2-year warranty is twice the 1 year the other countertop brands we checked offer. Today both sit in the footer and a collapsed tab. Showing them inside checkout needs Shopify Plus.', '#purifier'],
     ['done', 'Offer the sale price on one-time purchases', 'Live for Phase 2 of the holiday sale, and one-time orders came in at the sale price.', ''],
-    ['in', 'Show delivery timing on the product page', 'Today it appears only at checkout. Waterdrop shows it on the page.', '#purifier'],
-    ['in', 'Show installments on the product page', 'Shop Pay installments appear only in the cart today. AquaTru and Waterdrop show their options on the page.', '#purifier'],
-    ['todo', 'Check HSA/FSA eligibility', 'AquaTru and Waterdrop show HSA/FSA on their product pages.', ''],
+    ['in', 'Show delivery timing on the product page', 'Today it appears only at checkout. One of the other brands we checked shows it on the product page.', '#purifier'],
+    ['in', 'Show installments on the product page', 'Shop Pay installments appear only in the cart today. Two of the three other brands we checked show their options on the product page.', '#purifier'],
+    ['todo', 'Check HSA/FSA eligibility', 'Two of the three other brands we checked show HSA/FSA on their product pages.', ''],
     ['todo', 'Make sure abandoned-checkout emails are on', 'For shoppers who reach checkout and leave.', ''],
   ] },
   { g: 'Site copy', s: 'Found while building this concept, plus our October audit.', items: [

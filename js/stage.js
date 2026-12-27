@@ -18,7 +18,7 @@ export const VIEWS = {
   front: { az: 0.0, po: 1.44, d: 92, t: [0, 17, 3] },
   side: { az: Math.PI / 2, po: 1.4, d: 96, t: [0, 16.5, 2] },
   inside: { az: 1.38, po: 1.33, d: 92, t: [0, 17, 0] },
-  filters: { az: 1.08, po: 1.28, d: 104, t: [8, 13, 1] },
+  filters: { az: 1.08, po: 1.3, d: 92, t: [10, 12, 1] },
   pour: { az: 0.66, po: 1.38, d: 80, t: [0, 15.5, 11] },
   size: { az: 0.0, po: 1.5, d: 122, t: [0, 18.5, 3] },
   back: { az: 2.6, po: 1.32, d: 96, t: [0, 16.5, 0] },
@@ -49,6 +49,19 @@ export async function createStage({ logo } = {}) {
   const P = buildPurifier(T, { logo });
   scene.add(P.root);
   P.root.position.z = -1.5;
+
+  /* chrome gets its own studio reflections: dark surroundings and soft boxes, as in product photography */
+  const studio = new T.Scene();
+  const dome = new T.Mesh(new T.SphereGeometry(40, 32, 16), new T.MeshBasicMaterial({ side: T.BackSide, vertexColors: true }));
+  const dp = dome.geometry.attributes.position, dc = [];
+  const sm = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  for (let i = 0; i < dp.count; i++) { const h = dp.getY(i) / 40; const v = 0.1 + 0.8 * sm(0.12, 0.5, h) + 0.22 * sm(-0.05, -0.4, h); dc.push(v, v * 0.985, v * 0.97); }
+  dome.geometry.setAttribute('color', new T.Float32BufferAttribute(dc, 3)); studio.add(dome);
+  const box = (w, h, x, y, z, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ side: T.DoubleSide })); m.material.color.setScalar(k); m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m); };
+  box(30, 12, 0, 32, 6, 4);
+  [[0.55, 3.2], [2.7, 2.2], [4.5, 2.6]].forEach(([a, k]) => box(6, 26, Math.sin(a) * 30, 2, Math.cos(a) * 30, k));
+  const chromeEnv = pmrem.fromScene(studio, 0.02).texture;
+  P.root.traverse(o => { const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => { if (m.isMeshStandardMaterial && m.metalness === 1) { m.envMap = chromeEnv; m.needsUpdate = true; } }); });
 
   /* x-ray ghost: keeps the silhouette while the shell fades */
   const ghostMat = new T.ShaderMaterial({
@@ -209,7 +222,7 @@ export async function createStage({ logo } = {}) {
     decals.forEach(m => (m.material.opacity = op)); P.inner.opacity = Math.min(1, op + 0.35);
     ghostMat.uniforms.uA.value = xr; ghostMat.uniforms.uTint.value.copy(P.body.color); ghosts.forEach(g => (g.visible = xr > 0.01));
     const e = ease(clamp(st.carts));
-    P.carts.forEach((c, k) => { c.position.lerpVectors(c.userData.home, tmp.set(...cartOut[k]), e); c.position.y += Math.sin(e * Math.PI) * 6; c.rotation.y = -e * 0.3; });
+    P.carts.forEach((c, k) => { c.position.lerpVectors(c.userData.home, tmp.set(...cartOut[k]), e); c.position.y += Math.sin(e * Math.PI) * 6; c.rotation.y = -e * 0.45; });
     const reveal = clamp(st.flow);
     P.tube.material.opacity = clamp(reveal * 1.4) * clamp(xr * 1.5) * (1 - clamp(st.carts * 2));
     P.tube.geometry.setDrawRange(0, Math.floor((P.tube.geometry.index.count * clamp(reveal * 1.15)) / 3) * 3);

@@ -294,18 +294,34 @@ export function buildPurifier(T, opt = {}) {
   };
 }
 
-/* printed label, as on the real cartridges */
+/* printed label, laid out like the real cartridges: "eco" and the number, the name, the cycle, a colored spec panel */
+const INK = { '01': '#1d8a6e', '02': '#1d3b8c', '03': '#c98a00' };
 function cartLabel(T, c) {
-  const W = 640, H = 988, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
-  const L = 70, R = W - 70;
-  x.fillStyle = c.color; x.font = 'italic 700 46px Inter, Arial, sans-serif'; x.fillText('eco', L + 18, 150);
-  x.font = '700 150px Inter, Arial, sans-serif'; x.fillText(c.n, L + 10, 300);
-  x.fillStyle = '#6f6b66'; x.font = '500 30px Inter, Arial, sans-serif'; x.fillText(c.name, L + 10, 360);
-  x.fillStyle = c.color; x.font = '700 33px Inter, Arial, sans-serif'; x.fillText('Replacement Cycle : 6 Months', L + 10, 405);
-  x.fillStyle = '#b7b2ac'; for (let i = 0; i < 3; i++) x.fillRect(L + 10, 432 + i * 20, (R - L - 30) * (i === 2 ? 0.55 : 1), 7);
-  x.fillStyle = c.color; x.fillRect(L, 502, R - L, 300);
-  x.fillStyle = 'rgba(255,255,255,0.8)'; for (let i = 0; i < 10; i++) if (i !== 5) x.fillRect(L + 22, 530 + i * 25, (R - L - 44) * [0.62, 0.55, 0.6, 0.66, 0.5, 0, 0.9, 0.86, 0.4, 0.45][i], 7);
-  x.fillRect(L + 22, 775, 120, 7); x.fillRect(R - 150, 775, 128, 7);
-  x.fillStyle = '#c7c2bc'; x.fillRect(L + 10, 830, 140, 18); x.fillRect(R - 200, 832, 40, 12); x.fillRect(R - 140, 832, 40, 12); x.fillRect(R - 80, 832, 30, 12);
-  const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
+  const W = 1024, H = 1517, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const ink = INK[c.n] || c.color, cx = W / 2, cw = 600, L = cx - cw / 2;
+  const draw = () => {
+    x.clearRect(0, 0, W, H); x.textBaseline = 'alphabetic';
+    x.font = '700 250px Inter, Arial, sans-serif'; const nw = x.measureText(c.n).width;
+    x.font = 'italic 700 70px Inter, Arial, sans-serif'; const ew = x.measureText('eco').width;
+    const gx = cx - (ew + 22 + nw) / 2;
+    x.fillStyle = ink; x.textAlign = 'left'; x.fillText('eco', gx, 430);
+    x.font = '700 250px Inter, Arial, sans-serif'; x.fillText(c.n, gx + ew + 22, 430);
+    x.textAlign = 'center';
+    const fit = (txt, wt, sz, max) => { do { x.font = `${wt} ${sz}px Inter, Arial, sans-serif`; sz -= 1; } while (x.measureText(txt).width > max && sz > 20); };
+    x.fillStyle = '#3d3936'; fit(c.name, 500, 50, cw + 40); x.fillText(c.name, cx, 522);
+    x.fillStyle = ink; fit('Replacement Cycle : 6 Months', 700, 52, cw + 40); x.fillText('Replacement Cycle : 6 Months', cx, 594);
+    x.globalAlpha = 0.55; for (let i = 0; i < 3; i++) { const w = (cw - 40) * [1, 0.96, 0.62][i]; x.fillRect(cx - w / 2, 628 + i * 26, w, 9); } x.globalAlpha = 1;
+    const bt = 724, bh = 420; x.fillStyle = c.color; x.fillRect(L, bt, cw, bh);
+    x.fillStyle = 'rgba(255,255,255,0.88)';
+    [0.62, 0.55, 0.6, 0.7].forEach((f, i) => x.fillRect(L + 30, bt + 36 + i * 32, (cw - 60) * f, 10));
+    [0.9, 0.84].forEach((f, i) => x.fillRect(L + 30, bt + 196 + i * 32, (cw - 60) * f, 10));
+    [0.36, 0.48, 0.42].forEach((f, i) => x.fillRect(L + 30, bt + 290 + i * 28, (cw - 60) * f, 9));
+    x.fillRect(L + 30, bt + bh - 34, 170, 10); x.fillRect(L + cw - 200, bt + bh - 34, 170, 10);
+    x.fillStyle = '#c9c4be'; x.fillRect(L + 4, bt + bh + 40, 200, 24);
+    [[96, 52], [64, 52], [30, 40]].forEach(([o, w]) => x.fillRect(L + cw - o - w / 2, bt + bh + 46, w, 14));
+  };
+  draw();
+  const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 16;
+  if (typeof document !== 'undefined' && document.fonts) document.fonts.load('700 100px Inter').then(() => { draw(); t.needsUpdate = true; }).catch(() => {});
+  return t;
 }
