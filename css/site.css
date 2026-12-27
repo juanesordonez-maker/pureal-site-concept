@@ -407,3 +407,4 @@ html.gl-ready canvas.gl{opacity:1}
 @media(max-width:700px){.about-hero::after{background:linear-gradient(transparent 35%,rgba(30,20,12,.72) 80%)}}
 .nogl [data-pour],.nogl .chap .seg,.lite-wait [data-pour],.lite-wait .chap .seg{display:none}
 html .viewer.photo-on img.fallback[hidden],html .viewer.photo-on img.fallback,.viewer.photo-on .load3d{display:none!important}
+:is(h1,h2,h3,article,section,div)[tabindex="-1"]:focus{outline:none}
