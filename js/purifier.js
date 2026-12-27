@@ -278,14 +278,14 @@ export function buildPurifier(T, opt = {}) {
   const glass = new T.Group(); glass.position.set(0, D.tray.y + 0.02, D.tray.z); root.add(glass);
   const gProf = [[0, 0], [2.5, 0], [2.6, 0.12], [2.98, 8.6], [2.86, 8.66], [2.5, 0.95], [0, 0.95]];
   add(new T.LatheGeometry(gProf.map(p => V2(...p)), 64), new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.16, clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false, side: T.DoubleSide }), glass);
-  const waterMat = new T.MeshPhysicalMaterial({ color: 0xbfe2f0, roughness: 0.02, transparent: true, opacity: 0.38, clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false });
+  const waterMat = new T.MeshPhysicalMaterial({ color: 0x8fcbe6, roughness: 0.02, transparent: true, opacity: 0.55, clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false, emissive: 0x1d6f96, emissiveIntensity: 0.12 });
   const water = add(new T.CylinderGeometry(1, 1, 1, 56), waterMat, glass);
   const setLevel = lv => { // lv 0..1 of the glass
     const h = Math.max(0.01, lv * 7.2), rb = 2.5, rt = 2.5 + (2.86 - 2.5) * (h / 7.71);
     water.geometry.dispose(); water.geometry = new T.CylinderGeometry(rt - 0.01, rb - 0.01, h, 56); water.position.y = 0.95 + h / 2; water.visible = lv > 0.005;
   };
   setLevel(0.18);
-  const stream = add(new T.CylinderGeometry(0.17, 0.2, 1, 20, 1, true), new T.MeshPhysicalMaterial({ color: 0xd8f0fb, roughness: 0.02, transparent: true, opacity: 0.62, clearcoat: 1, depthWrite: false }));
+  const stream = add(new T.CylinderGeometry(0.17, 0.2, 1, 20, 1, true), new T.MeshPhysicalMaterial({ color: 0xa9daf0, roughness: 0.02, transparent: true, opacity: 0.8, clearcoat: 1, depthWrite: false, emissive: 0x2a86b0, emissiveIntensity: 0.15 }));
   stream.visible = false;
 
   return {
