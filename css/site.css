@@ -137,7 +137,7 @@ body:not([data-page=home]) .stage-fixed{display:none}
 .fine a{color:inherit}
 .hero-sm{padding-top:clamp(36px,5vw,64px)}
 .hero-sm .lede{margin-top:14px;max-width:44em}
-.big{font-size:22px;font-weight:600}
+.bigtxt{font-size:22px;font-weight:600}
 
 /* ---------- product pages ---------- */
 .pdp{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;padding-top:28px}
