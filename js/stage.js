@@ -164,7 +164,7 @@ export async function createStage({ logo } = {}) {
   /* ---------- loop ---------- */
   const clock = new T.Clock();
   let running = false, raf = 0;
-  const cartOut = [[15.5, 0.05, -10.2], [15.5, 0.05, 0.2], [15.5, 0.05, 10.6]];
+  const cartOut = [[15.5, 0.05, -12.4], [15.5, 0.05, 0.2], [15.5, 0.05, 12.8]];
   const lerpView = (A, B, k, out) => {
     out.az = A.az + (B.az - A.az) * k; out.po = A.po + (B.po - A.po) * k; out.d = A.d + (B.d - A.d) * k;
     out.t = out.t || new T.Vector3(); out.t.set(A.t[0] + (B.t[0] - A.t[0]) * k, A.t[1] + (B.t[1] - A.t[1]) * k, A.t[2] + (B.t[2] - A.t[2]) * k); return out;
