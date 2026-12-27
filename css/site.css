@@ -319,6 +319,8 @@ body[data-page=home] .foot{margin-top:0}
 .cpick .sw-b span{width:24px;height:24px}
 .cpick .sw-b[aria-checked=true]::after{inset:6px}
 .viewer.photo-on .cpick{visibility:hidden}
+.viewer .cpick{top:12px;bottom:auto}
+.how .viewer .cpick{top:auto;bottom:12px}
 .stage-fixed .cpick{right:max(5vw,16px);bottom:22px}
 @media(max-width:960px){.stage-fixed .cpick{top:calc(var(--hh) + 10px);bottom:auto;right:12px}.stage-fixed .cpick-l{display:none}.stage-fixed .cpick{padding-left:4px}}
 @media(max-width:420px){.viewer .cpick-l{display:none}.viewer .cpick{padding-left:4px}}
