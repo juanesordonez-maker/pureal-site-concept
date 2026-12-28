@@ -124,7 +124,6 @@ const RECOS = [
   ] },
   { g: 'Merchant Center review', s: 'From our December 15 audit. We suggest requesting the review once the promos are over, so the pages show regular prices and these fixes have time to go live.', items: [
     ['in', 'Show $399.99 as the price on load, with the subscription as its own option', '"Subscribe & Save" can stay selected. Turn off "Show strikethrough price" in the Recharge widget and remove the crossed-out price from the sticky Add to Cart bar. Same on the filter page with $79.99.', '#purifier'],
-    ['todo', 'Remove "20% OFF" from the product images in the feed', 'Google doesn\'t allow promotional text on product images. This concept uses clean photos and keeps offers on the page.', ''],
     ['done', 'Claim PFOA only, and drop microplastics', 'The live site now lists lead, PFOA and chlorine, with no PFOS or microplastics claims.', '#purifier', 'performance'],
     ['done', 'Show only verified-buyer reviews', 'The product page showed 389 reviews, more than the store\'s orders. It now shows 8.', '#purifier'],
     ['done', 'Use one legal name everywhere', 'The terms, privacy policy and contact information now name PICOGRAM USA INC., matching Merchant Center.', '#policies'],
@@ -340,7 +339,7 @@ document.documentElement.dataset.tier = TIER;
 
 async function loadStage() {
   try {
-    const m = await import('./stage.min.js?v=1228d');
+    const m = await import('./stage.min.js?v=1228e');
     VIEWS = m.VIEWS;
     stage = await m.createStage({ logo: 'img/logo.png', tier: TIER === 'lite' ? 'low' : TIER });
     if (new URLSearchParams(location.search).has('debug')) window.__stage = stage;
