@@ -11,6 +11,6 @@ A website concept for [Pureal](https://purealfilter.com), the tankless counterto
 
 **How it's built**
 
-Plain HTML, CSS and JavaScript modules, no build step. Pages are routed on the URL hash (for example `#purifier`). The 3D model is drawn with [three.js](https://threejs.org) r160 (MIT license, see `js/THREE_LICENSE.txt`). Product photos belong to Pureal.
+Plain HTML, CSS and JavaScript modules. Pages are routed on the URL hash (for example `#purifier`). The 3D model is drawn with [three.js](https://threejs.org) r160 (MIT license, see `js/THREE_LICENSE.txt`); `js/stage.js`, `js/purifier.js` and `js/colors.js` are bundled into `js/stage.min.js` with esbuild. The model adapts its quality to the device and falls back to photos on low-power devices. Product photos belong to Pureal.
 
 To run it locally, serve the folder with any static server, for example `python3 -m http.server`, and open `http://localhost:8000`.
