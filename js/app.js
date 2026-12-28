@@ -239,8 +239,8 @@ function fitCheck() {
 }
 
 /* ---------------- router ---------------- */
-const PAGES = ['home', 'purifier', 'filters', 'how-it-works', 'compare', 'about', 'faq', 'policies', 'contact', 'recommendations'];
-const TITLES = { home: 'Pureal site concept', purifier: 'Pureal Water Purifier | Pureal concept', filters: 'Replacement filters | Pureal concept', 'how-it-works': 'How it works | Pureal concept', compare: 'Compare | Pureal concept', about: 'About | Pureal concept', faq: 'Questions | Pureal concept', policies: 'Policies | Pureal concept', contact: 'Contact | Pureal concept', recommendations: 'Recommendations | Pureal concept' };
+const PAGES = ['start', 'home', 'purifier', 'filters', 'how-it-works', 'compare', 'about', 'faq', 'policies', 'contact', 'recommendations'];
+const TITLES = { home: 'Pureal site concept', purifier: 'Pureal Water Purifier | Pureal concept', filters: 'Replacement filters | Pureal concept', 'how-it-works': 'How it works | Pureal concept', compare: 'Compare | Pureal concept', about: 'About | Pureal concept', faq: 'Questions | Pureal concept', policies: 'Policies | Pureal concept', contact: 'Contact | Pureal concept', recommendations: 'Recommendations | Pureal concept', start: 'Start here | Pureal concept' };
 let pendingScroll = null, pendingPol = null;
 /* sticky Add to Cart bar on product pages, shown once the main button scrolls away */
 let sbarIO = null;
@@ -339,7 +339,7 @@ document.documentElement.dataset.tier = TIER;
 
 async function loadStage() {
   try {
-    const m = await import('./stage.min.js?v=1228e');
+    const m = await import('./stage.min.js?v=1228f');
     VIEWS = m.VIEWS;
     stage = await m.createStage({ logo: 'img/logo.png', tier: TIER === 'lite' ? 'low' : TIER });
     if (new URLSearchParams(location.search).has('debug')) window.__stage = stage;
