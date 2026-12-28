@@ -374,7 +374,7 @@ body[data-page=home] .foot{margin-top:0}
 .sbar span#sbar-s{font-size:13px;color:var(--mute)}
 .sbar .btn{min-height:44px;white-space:nowrap;flex:none}
 body.has-sbar{padding-bottom:72px}
-@media(max-width:560px){.sbar #sbar-s{display:none}.sbar b{font-size:14px}.sbar .btn{padding:0 18px;font-size:14.5px}}
+@media(max-width:560px){.sbar #sbar-s{display:none}.sbar b{font-size:14px}.sbar b .cl{display:block;font-weight:500;font-size:13px;color:var(--mute)}.sbar b .lg{display:none}.sbar .btn{padding:0 18px;font-size:14.5px}}
 @media(prefers-reduced-motion:reduce){.sbar{transition:none}}
 
 /* phones: the colour picker over the home story only shows at the start, so it never sits on the model */
@@ -404,7 +404,7 @@ html.gl-ready canvas.gl{opacity:1}
 .fit input::placeholder{color:var(--mute);opacity:1}
 .trio li::before{color:#2b2624}.trio li:nth-child(2)::before{color:#fff}
 .cn i{color:var(--deep)}
-@media(max-width:700px){.about-hero::after{background:linear-gradient(transparent 35%,rgba(30,20,12,.72) 80%)}}
+@media(max-width:700px){.about-hero::after{background:linear-gradient(transparent 35%,rgba(30,20,12,.72) 80%)}.about-hero img{object-position:4% 60%}}
 .nogl [data-pour],.nogl .chap .seg,.lite-wait [data-pour],.lite-wait .chap .seg{display:none}
 html .viewer.photo-on img.fallback[hidden],html .viewer.photo-on img.fallback,.viewer.photo-on .load3d{display:none!important}
 :is(h1,h2,h3,article,section,div)[tabindex="-1"]:focus{outline:none}
@@ -426,3 +426,5 @@ html .viewer.photo-on img.fallback[hidden],html .viewer.photo-on img.fallback,.v
 html:not(.lite-wait) .gallery:has(.vtools) .thumbs [data-photo=""]{display:none}
 /* home buy chapter: keep it to one screen; delivery and installments stay on the product page */
 .chap .buy .trust li:nth-child(n+4){display:none}
+/* the four-colors photo is wide: show all four units in the square viewer instead of cropping the ends */
+.viewer .photo[src$="colors.webp"]{object-fit:contain;background:#ebe3d6}
