@@ -257,6 +257,22 @@ export async function createStage({ logo, tier = 'high' } = {}) {
     return fitVal;
   }
 
+  // viewers (not the home story): back the camera off if the purifier would spill past the frame,
+  // e.g. a side view in a tall, narrow phone viewer. Never moves closer than the view's own distance.
+  let fwKey = '', fwVal = 0;
+  function fitView(v) {
+    const key = [Wd, Ht, v.az, v.po, v.t.join()].join();
+    if (key === fwKey) return fwVal;
+    fwKey = key;
+    const d0 = 100, t = new T.Vector3(...v.t), sp = Math.sin(v.po);
+    fitCam.copy(camera); fitCam.clearViewOffset(); fitCam.aspect = Wd / Ht; fitCam.updateProjectionMatrix();
+    fitCam.position.set(t.x + d0 * sp * Math.sin(v.az), t.y + d0 * Math.cos(v.po), t.z + d0 * sp * Math.cos(v.az)); fitCam.lookAt(t); fitCam.updateMatrixWorld();
+    let mx = 0, my = 0;
+    for (const c of corners) { tmp.copy(c).project(fitCam); mx = Math.max(mx, Math.abs(tmp.x)); my = Math.max(my, Math.abs(tmp.y)); }
+    fwVal = d0 * Math.max(mx / 0.8, my / 0.86);
+    return fwVal;
+  }
+
   function frame() {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(clock.getDelta(), 0.05), damp = 1 - Math.exp(-dt * (reduce ? 14 : 4.2));
@@ -274,7 +290,7 @@ export async function createStage({ logo, tier = 'high' } = {}) {
       st.xrayT = mix('x') * xu; st.cartsT = mix('e'); st.flowT = mix('f') * xu; st.dimsT = mix('dim'); st.spin = mix('spin'); st.glassT = mix('g');
       st.offX = mix('offX'); st.offY = mix('offY');
     } else {
-      const v = st.view; goal.az = v.az; goal.po = v.po; goal.d = v.d * st.zoom; goal.t.set(...v.t); st.spin = st.spinView || 0;
+      const v = st.view, nw = Wd / Ht < 0.8 ? clamp(0.8 / (Wd / Ht), 1, 2.1) : 1; goal.az = v.az; goal.po = v.po; goal.d = Math.max(v.d, corners.length ? fitView(v) / nw : 0) * st.zoom; goal.t.set(...v.t); st.spin = st.spinView || 0;
     }
     // first frame after a mount or a jump: start in the final pose, so nothing fades in or out on load
     if (snap) {

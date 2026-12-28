@@ -24,7 +24,6 @@ const TRUST = {
     ['box', '<b>Ships within 1 business day.</b> Standard delivery within 5 business days: $15 under $100, free from $100.'],
     ['bolt', '<b>Express</b> delivery within 3 business days, $25.'],
     ['return', 'Unused filters can be returned within 30 days. Opened or used filters can\'t.'],
-    ['cycle', 'Cancel the filter plan anytime.'],
   ],
 };
 const ICON = {
@@ -58,22 +57,22 @@ const CARTS = [
 const FAQ = [
   ['Does Pureal have a tank?', 'No. Pureal connects to your cold water line and filters water as it pours, so there\'s no tank to fill, wait on or clean.'],
   ['Does it need to be plugged in?', 'No. It runs on your home\'s water pressure and uses 0 watts, so there\'s no outlet, pump or standby power. It keeps filtering during a power outage.'],
-  ['Does it make hot or cold water?', 'No. Water comes out at the temperature of your cold supply. Connect it to the cold line only, because hot water can damage it. For chilled water, fill a pitcher and keep it in the fridge.'],
+  ['Does it heat or chill water?', 'No. Water comes out at the temperature of your cold supply. Connect it to the cold line only, because hot water can damage it. For chilled water, fill a pitcher and keep it in the fridge.'],
   ['How is it installed?', 'It connects to your existing cold water line with the installation kit and universal fitting adapter in the box. If you use the existing openings, there\'s no drilling, and the design works for renters. <a href="https://purealfilter.com/pages/installation-video" rel="noopener">Watch the installation video</a>.'],
   ['Do I need a plumber?', 'Pureal is made to be set up at home with the kit in the box, and the installation video shows each step. If you\'d rather not work under the sink, a plumber or handyman can follow the same video.'],
   ['Can I still use my faucet?', 'Yes. The adapter fits on the cold water valve and your faucet line goes back on top, so your faucet stays connected.'],
   ['How often do the filters need changing, and what do they cost?', 'Every 6 months, all three at once, based on a family of four using about 10 liters (2.6 gallons) a day. Heavier use means changing them sooner. A filter set is $79.99, or $59.99 on the filter plan, which comes to $119.98 a year. Filters are the only ongoing cost.'],
   ['Can I change the filters myself?', 'Yes. Open the side door, twist each used cartridge out and twist the new one in. No technician or service visit is needed.'],
   ['Is it reverse osmosis? Does it remove minerals?', 'No. Pureal keeps the natural minerals in your water. That\'s the practical difference from reverse osmosis, which removes minerals along with contaminants. Nothing is added to the water.'],
-  ['What does it reduce?', 'In Picogram\'s in-house testing (report PICO-2026-003), lead by 96.7%, PFOA by 98.67% and chlorine by 98%. This isn\'t an NSF or third-party certification, and results vary with water and use. <a href="#purifier" data-scroll="performance">See the test details</a>.'],
+  ['What does it reduce?', 'In Picogram\'s in-house testing (report PICO-2026-003), it reduced lead by 96.7%, PFOA by 98.67% and chlorine by 98%. This isn\'t an NSF or third-party certification, and results vary with water and use. <a href="#purifier" data-scroll="performance">See the test details</a>.'],
   ['Is Pureal NSF certified?', 'No. Pureal\'s figures come from in-house testing by Picogram\'s R&amp;D Center, using a method referencing NSF/ANSI 53. Picogram\'s ISO 9001 and ISO 14001 certifications cover its management systems, not individual products.'],
   ['Can I return it after installing it?', 'Yes. You have 30 days from delivery, even if it\'s been opened, installed and used. Email contact@purealfilter.com to start a return. Once it\'s approved, we send a prepaid label, and there\'s no restocking fee.'],
   ['What does the warranty cover?', 'Two years from purchase, covering defects in materials and workmanship under normal home use. Filter replacement is normal maintenance and isn\'t covered.'],
   ['How fast does it ship?', 'Orders ship within 1 business day. Standard delivery arrives within 5 business days of ordering and is free on orders of $100 or more ($15 under $100). Express arrives within 3 business days for $25. We ship within the U.S.'],
   ['How does the filter plan work?', 'You\'re invoiced every 6 months from your purchase date, and a new filter set ships once the invoice is paid. You can cancel anytime.'],
   ['What colors does it come in?', 'Pure White, Cream Ivory, Light Pink and Icy Mint. All four are in stock.'],
-  ['Why is my first glass cloudy?', 'You may see tiny air bubbles at first. That\'s normal, and it clears as you use it.'],
-  ['Why does my kettle leave white marks?', 'Pureal keeps the natural minerals in your water. When you boil it, some can stay behind in the kettle, as they do with tap water.'],
+  ['Why is my first glass cloudy?', 'You may see tiny air bubbles at first. That\'s normal, and they clear as you use it.'],
+  ['Why are there white marks in my kettle?', 'Pureal keeps the natural minerals in your water. When you boil it, some can stay behind in the kettle, as they do with tap water.'],
   ['Where is it made?', 'In Korea, by Picogram. PICOGRAM USA INC. sells and supports Pureal in the U.S.'],
 ];
 const FAQ_PDP = [0, 1, 3, 5, 6, 8, 11];
@@ -81,31 +80,31 @@ const FAQ_PDP = [0, 1, 3, 5, 6, 8, 11];
 const CMP = {
   cols: ['Pureal', 'Other brands'],
   rows: [
-    ['Getting a glass', 'Pull the lever. It filters as it pours.', 'Fill a tank at the sink first, then pour.'],
+    ['Getting a glass', 'Pull the lever. Water is filtered on its way to the glass.', 'Fill a tank at the sink first, then pour.'],
     ['Tank to refill', 'None', 'Yes'],
-    ['Power', 'None. It uses 0 W, so no outlet', 'Plugs into an outlet'],
+    ['Power', 'None. It uses 0 watts, so no outlet', 'Plugs into an outlet'],
     ['Width', '4.33 in', 'About 8 to 12 in'],
     ['Warranty', '2 years', '1 year'],
-    ['Returns', '30 days, even after it\'s installed and used', '30 to 90 days, terms vary'],
+    ['Returns', '30 days, even if it\'s installed and used', '30 to 90 days, terms vary'],
   ],
 };
 
 const POL = [
   { id: 'shipping', t: 'Shipping', h: `
-    <h3>Processing</h3><p>Orders are packed and shipped within 1 business day of payment. Weekends and holidays don't count, so an order placed on a Friday ships from Monday.</p>
+    <h3>Processing</h3><p>Orders are packed and shipped within 1 business day of payment. Weekends and holidays don't count, so an order placed on a Friday starts processing the following Monday.</p>
     <h3>Delivery</h3><ul><li><b>Standard:</b> delivered within 5 business days of ordering, processing included.</li><li><b>Express:</b> delivered within 3 business days of ordering, processing included.</li></ul>
     <h3>Rates</h3><ul><li><b>Standard:</b> free on orders of $100 or more, and a $15 flat rate under $100.</li><li><b>Express:</b> $25 flat rate.</li></ul><p>Rates apply in all U.S. states and show at checkout before you pay.</p>
     <h3>Where we ship</h3><p>We ship within the United States. Not sure we reach your area? Email contact@purealfilter.com.</p>
-    <h3>Tracking</h3><p>We email you a tracking number as soon as your order ships. If it hasn't arrived within a day or two of your shipping confirmation, check your spam folder.</p>
+    <h3>Tracking</h3><p>We email you a tracking number as soon as your order ships. If the tracking email hasn't arrived within a day or two of your shipping confirmation, check your spam folder.</p>
     <h3>If something goes wrong</h3><p>If a package goes missing or is badly delayed, email contact@purealfilter.com and we'll track it down and make it right.</p>` },
   { id: 'returns', t: 'Returns', h: `
     <p class="lead">You have 30 days from delivery to decide whether Pureal is right for you. We accept returns even if the purifier has been opened, installed, connected to your water supply and used. There's no restocking fee, and we provide a prepaid return label for eligible returns.</p>
     <h3>How to start a return</h3><ol><li>Email contact@purealfilter.com within 30 days of delivery with your order number and the item you'd like to return.</li><li>Once your return is approved, we email you a prepaid label and instructions.</li><li>Pack the purifier with its included components and send it with our label.</li></ol><p>Please wait for approval before shipping anything. We can't accept or refund packages sent without an approved return.</p>
     <h3>Packaging and parts</h3><p>Return the purifier with its components whenever possible. If something was discarded during installation, tell us when you request the return. If you no longer have the box, we'll send packing instructions.</p>
-    <h3>Filters</h3><p>Filters are consumables. Opened or used replacement filters can't be refunded. If your order included an unused filter, include it with your return.</p>
+    <h3>Filters</h3><p>Filters are consumables. Opened or used replacement filters can't be refunded. If your order came with an unused filter, include it with your return.</p>
     <h3>Damaged, defective or wrong items</h3><p>Contact us as soon as possible, with photos or video if you can. We'll arrange a replacement, exchange or refund and cover return shipping when the issue is ours.</p>
-    <h3>Outside the mainland U.S.</h3><p>For orders shipped to Alaska, Hawaii or U.S. territories, additional return shipping costs may apply. We'll send the instructions and any costs.</p>
-    <h3>Refunds</h3><p>Approved refunds go to your original payment method within 10 business days of the return reaching us. If you haven't received it 15 business days after approval, email us.</p>` },
+    <h3>Outside the mainland U.S.</h3><p>For orders shipped to Alaska, Hawaii or U.S. territories, additional return shipping costs may apply. We'll send instructions and tell you about any extra costs.</p>
+    <h3>Refunds</h3><p>Approved refunds go to your original payment method within 10 business days of the return reaching us. If you haven't received it 15 business days after we approve the refund, email us.</p>` },
   { id: 'warranty', t: 'Warranty', h: `
     <p class="lead">Your Pureal purifier has a 2-year warranty from the date of purchase, for the original purchaser. It covers defects in materials and workmanship under normal residential use.</p>
     <h3>What's covered</h3><ul><li>Manufacturing defects and defective components</li><li>Water leaks caused by a defective component</li><li>Electrical or functional failures caused by a product defect</li><li>Other failures resulting from defects in materials</li></ul>
@@ -113,28 +112,28 @@ const POL = [
     <h3>Making a claim</h3><p>Email contact@purealfilter.com with your order number and a description of the issue. We may ask for photos or video. If the issue is covered, we'll provide a replacement part, repair or replacement product. Replacing a part doesn't restart the warranty period.</p>` },
   { id: 'subscription', t: 'Subscription terms', h: `
     <h3>Billing</h3><p>Every 6 months from the date of your first purchase, we send an invoice. Once it's paid, your next filter order is created automatically. If an invoice isn't paid, no order is created.</p>
-    <h3>Cancelling</h3><p>You can cancel anytime. Cancelling doesn't affect orders already placed or invoices already paid.</p>` },
+    <h3>Canceling</h3><p>You can cancel anytime. Canceling doesn't affect orders already placed or invoices already paid.</p>` },
 ];
 
 const RECOS = [
   { g: 'Landing page concepts', s: 'We combined our December pages for shoppers new to the brand, shoppers who need the explainer and shoppers weighing options into this one site.', items: [
-    ['in', 'Meet Pureal, for shoppers new to the brand', 'The home page leads with the product and puts the buy box second, with the colors, returns and the warranty beside Add to cart. Then how it works inside, the three filters, renter-friendly setup and the size. Picogram\'s story is on About.', '#home'],
-    ['in', 'How Pureal works, for shoppers who need the explainer', 'Water from the cold line, through the adapter and three filters, to the glass. Then the setup steps, what\'s in the box, a fit check and the filter change.', '#how-it-works'],
-    ['in', 'How Pureal compares, for shoppers weighing options', 'Pureal next to countertop tank purifiers and filter pitchers, by how each is used and what each brand promises, without naming other brands.', '#compare'],
-    ['todo', 'Add what only Pureal can supply', 'Which valves and faucets the adapter fits, the hose length, moving it when you rent, verified reviews with photos and a photo of the team. Each has a marked slot in this concept.', ''],
+    ['in', 'Meet Pureal, for shoppers new to the brand', 'The home page leads with the product and puts the buy box second, with the colors above Add to cart and returns and the warranty right under it. Then it covers how it works inside, the three filters, renter-friendly setup and the size. Picogram\'s story is on About.', '#home'],
+    ['in', 'How Pureal works, for shoppers who need the explainer', 'The page follows the water from the cold line, through the adapter and three filters, to the glass. Then it covers the setup steps, what\'s in the box, a fit check and the filter change.', '#how-it-works'],
+    ['in', 'How Pureal compares, for shoppers weighing options', 'The page sets Pureal next to countertop tank purifiers and filter pitchers by how each is used and what each brand promises, without naming other brands.', '#compare'],
+    ['todo', 'Add what only Pureal can supply', 'Which valves and faucets the adapter fits, the hose length, moving it when you rent, verified reviews with photos, the filter cartridge size and set weight, and a photo of the team. Each has a marked slot in this concept.', ''],
   ] },
   { g: 'Merchant Center review', s: 'From our December 15 audit. We suggest requesting the review once the promos are over, so the pages show regular prices and these fixes have time to go live.', items: [
-    ['in', 'Show $399.99 as the price on load, with the subscription as its own option', 'Subscribe & Save can stay selected. Turn off "Show strikethrough price" in the Recharge widget and remove the crossed-out price from the sticky Add to Cart bar. Same on the filter page with $79.99.', '#purifier'],
+    ['in', 'Show $399.99 as the price on load, with the subscription as its own option', '"Subscribe & Save" can stay selected. Turn off "Show strikethrough price" in the Recharge widget and remove the crossed-out price from the sticky Add to Cart bar. Same on the filter page with $79.99.', '#purifier'],
     ['todo', 'Remove "20% OFF" from the product images in the feed', 'Google doesn\'t allow promotional text on product images. This concept uses clean photos and keeps offers on the page.', ''],
     ['in', 'Claim PFOA only, and drop microplastics', 'The test report measured PFOA, while the site says "PFOA+PFOS". The report estimates microplastics without testing them, yet the comparison tables on the home and product pages still list microplastic reduction.', '#purifier', 'performance'],
-    ['in', 'Show only verified-buyer reviews', 'The product page shows 389 reviews, more than the store\'s orders so far. Confirm where they come from and unpublish any that aren\'t from purealfilter.com buyers in Yotpo.', '#purifier'],
+    ['in', 'Show only verified-buyer reviews', 'The product page shows 389 reviews, more than the store\'s orders so far. Confirm where they come from, then in Yotpo unpublish any that aren\'t from purealfilter.com buyers.', '#purifier'],
     ['in', 'Use one legal name everywhere', 'Merchant Center shows Picogram USA while the terms, privacy policy and contact page name Pureal. This concept uses PICOGRAM USA INC. on every policy, the contact page and the footer.', '#policies'],
     ['in', 'Give the filter page its own details', 'It repeats the purifier\'s size, weight and box contents today.', '#filters'],
     ['todo', 'Fix three Merchant Center settings', 'Standard delivery shows 2 to 6 business days while the site says within 5. A third shipping policy ("Custom_rate") says there\'s no shipping under $100 while the site charges $15. The checkout link (purealfilter.com/cart/{id}:1) opens a page that doesn\'t exist: fix it or choose "Don\'t include a link to cart or checkout".', ''],
   ] },
-  { g: 'Conversion', s: 'Our December 14 checkout read found that most Meta shoppers who reach checkout leave without buying, and that what would reassure them is hard to find.', items: [
-    ['in', 'Put returns and the warranty right under Add to Cart', 'Pureal takes returns for 30 days even after install and use, and its 2-year warranty is twice the 1 year the other countertop brands we checked offer. Today both sit in the footer and a collapsed tab. Showing them inside checkout needs Shopify Plus.', '#purifier'],
-    ['done', 'Offer the sale price on one-time purchases', 'Live for Phase 2 of the holiday sale, and one-time orders came in at the sale price.', ''],
+  { g: 'Conversion', s: 'Our December 14 checkout review found that most Meta shoppers who reach checkout leave without buying, and that the details that would reassure them are hard to find.', items: [
+    ['in', 'Put returns and the warranty right under Add to cart', 'Pureal takes returns for 30 days, even if it\'s installed and used, and its 2-year warranty is twice the 1 year offered by the other countertop brands we checked. Today both sit in the footer and a collapsed tab. Showing them inside checkout needs Shopify Plus.', '#purifier'],
+    ['done', 'Offer the sale price on one-time purchases', 'This went live for Phase 2 of the holiday sale, and one-time orders came in at the sale price.', ''],
     ['in', 'Show delivery timing on the product page', 'Today it appears only at checkout. One of the other brands we checked shows it on the product page.', '#purifier'],
     ['in', 'Show installments on the product page', 'Shop Pay installments appear only in the cart today. Two of the three other brands we checked show their options on the product page.', '#purifier'],
     ['todo', 'Check HSA/FSA eligibility', 'Two of the three other brands we checked show HSA/FSA on their product pages.', ''],
@@ -150,7 +149,7 @@ const RECOS = [
     ['done', 'Disclose shipping costs in the shipping policy', 'The policy lists $15 standard under $100 and $25 express (October audit).', ''],
   ] },
   { g: 'Claims this concept leaves out until Pureal can back them', s: 'The same rules our ads follow.', items: [
-    ['in', '"8-stage" filtration', 'The three filters and their Capture, Purify, Polish roles carry the story.', ''],
+    ['in', '"8-stage" filtration', 'The three filters and their Capture, Purify, Polish roles explain the filtration instead.', ''],
     ['in', 'Installation and filter-change times', '"30-minute installation" and "1-minute filter change" need a source before they run.', ''],
     ['in', 'Review count and star rating', 'Until the reviews are verified.', ''],
     ['in', 'NSF certification', 'The test method references NSF/ANSI 53, but the product isn\'t NSF certified.', ''],
@@ -183,7 +182,7 @@ function buyHTML(kind, where) {
     <ul class="trust">${TRUST[kind].map(([i, t]) => `<li>${icon(i)}<span>${t}</span></li>`).join('')}</ul>
     ${where === 'home' ? '<a class="link" href="#purifier">Full product details</a>' : ''}
     <aside class="note">${P
-      ? 'Merchant Center: $399.99 is the price on load, with no strikethrough, so it matches the feed. The subscription sits beside it as its own option. Returns, warranty, delivery and installments sit right under Add to Cart, where shoppers decide.'
+      ? 'Merchant Center: $399.99 is the price on load, with no strikethrough, so it matches the feed. The subscription is its own option beside it. Returns, warranty and delivery sit right under Add to cart, where shoppers decide.'
       : 'The same fix as the purifier: $79.99 shows on load and the plan price is its own option. Shipping for orders under $100 is stated plainly, since a single set is $79.99.'}</aside>`;
 }
 function syncBuy() {
@@ -253,7 +252,7 @@ function sbarFor(page) {
   document.body.classList.toggle('has-sbar', !!kind);
   if (!kind) { show(false); return; }
   btn.dataset.add = kind; btn.querySelector('[data-total]').dataset.total = kind;
-  $('#sbar-s').textContent = kind === 'purifier' ? 'Returns within 30 days, even after it\'s installed and used' : 'Ships within 1 business day';
+  $('#sbar-s').textContent = kind === 'purifier' ? '30-day returns, even if it\'s installed and used' : 'Ships within 1 business day';
   sbarName(); syncBuy(); show(false);
   const main = $(`section[data-page="${kind}"] .buy [data-add]`);
   if (!main) return;
@@ -266,7 +265,12 @@ function sbarFor(page) {
 }
 function sbarName() {
   const k = $('#sbar-b')?.dataset.add;
-  if (k) $('#sbar-n').textContent = k === 'purifier' ? `Pureal Water Purifier in ${COLORS.find(c => c.id === st.color).name}` : 'Replacement Filter Set';
+  const n = $('#sbar-n'); if (!k || !n) return;
+  const nm = document.createElement('span'), lg = document.createElement('span'), cl = document.createElement('span');
+  lg.className = 'lg'; lg.textContent = k === 'purifier' ? 'Pureal ' : 'Replacement ';
+  nm.append(lg, k === 'purifier' ? 'Water Purifier' : 'Filter Set');
+  cl.className = 'cl'; cl.textContent = k === 'purifier' ? ` in ${COLORS.find(c => c.id === st.color).name}` : '';
+  n.replaceChildren(nm, cl);
 }
 // after a page change, focus moves to the new page's heading (or the section it jumped to) so keyboard and
 // screen reader users land where the page now is; not on the first load
@@ -336,7 +340,7 @@ document.documentElement.dataset.tier = TIER;
 
 async function loadStage() {
   try {
-    const m = await import('./stage.min.js?v=1228b');
+    const m = await import('./stage.min.js?v=1228c');
     VIEWS = m.VIEWS;
     stage = await m.createStage({ logo: 'img/logo.png', tier: TIER === 'lite' ? 'low' : TIER });
     if (new URLSearchParams(location.search).has('debug')) window.__stage = stage;
