@@ -355,8 +355,8 @@ const storyKeys = () => chaps.map(c => {
   const k = c.dataset.k, V = VIEWS;
   const base = { offX: 0.17, offY: 0.11, spin: 0, x: 0, e: 0, f: 0, dim: 0, g: 0, fit: 0 };
   return {
-    hero: { ...base, v: V.hero, spin: 0.16, offY: 0.16, fit: 1 }, inside: { ...base, v: V.inside, x: 1, f: 1 }, filters: { ...base, v: V.filters, x: 0.55, e: 1 },
-    pour: { ...base, v: { ...V.pour, d: 64 }, g: 1, offX: 0.12 }, size: { ...base, v: V.size, dim: 1 }, setup: { ...base, v: V.back }, shop: { ...base, v: V.hero, spin: 0.12 },
+    hero: { ...base, v: V.hero, spin: 0.16, offY: 0.16, fit: 1 }, inside: { ...base, v: V.inside, x: 1, f: 1 }, filters: { ...base, v: { ...V.filters, d: 102 }, x: 0.55, e: 1 },
+    pour: { ...base, v: { ...V.pour, d: 96 }, g: 1, offX: 0.12 }, size: { ...base, v: V.size, dim: 1 }, setup: { ...base, v: V.back }, shop: { ...base, v: V.hero, spin: 0.12 },
   }[k];
 });
 // On phones the hero model sits in the gap between the header (and colour picker) and the first card.
