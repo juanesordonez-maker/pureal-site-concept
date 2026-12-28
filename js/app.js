@@ -118,7 +118,7 @@ const POL = [
 
 const RECOS = [
   { g: 'Landing page concepts', s: 'We combined our December pages for shoppers new to the brand, shoppers who need the explainer and shoppers weighing options into this one site.', items: [
-    ['in', 'Meet Pureal, for shoppers new to the brand', 'The home page leads with the product, then everyday uses, the four colors, the three filters with Picogram\'s test results and a buy box with returns and the warranty beside it. Picogram\'s story is on About.', '#home'],
+    ['in', 'Meet Pureal, for shoppers new to the brand', 'The home page leads with the product and puts the buy box second, with the colors, returns and the warranty beside Add to cart. Then how it works inside, the three filters, renter-friendly setup and the size. Picogram\'s story is on About.', '#home'],
     ['in', 'How Pureal works, for shoppers who need the explainer', 'Water from the cold line, through the adapter and three filters, to the glass. Then the setup steps, what\'s in the box, a fit check and the filter change.', '#how-it-works'],
     ['in', 'How Pureal compares, for shoppers weighing options', 'Pureal next to countertop tank purifiers and filter pitchers, by how each is used and what each brand promises, without naming other brands.', '#compare'],
     ['todo', 'Add what only Pureal can supply', 'Which valves and faucets the adapter fits, the hose length, moving it when you rent, verified reviews with photos and a photo of the team. Each has a marked slot in this concept.', ''],
@@ -356,7 +356,7 @@ const storyKeys = () => chaps.map(c => {
   const base = { offX: 0.17, offY: 0.11, spin: 0, x: 0, e: 0, f: 0, dim: 0, g: 0, fit: 0 };
   return {
     hero: { ...base, v: V.hero, spin: 0.16, offY: 0.16, fit: 1 }, inside: { ...base, v: V.inside, x: 1, f: 1 }, filters: { ...base, v: V.filters, x: 0.55, e: 1 },
-    pour: { ...base, v: { ...V.pour, d: 64 }, g: 1, offX: 0.12 }, size: { ...base, v: V.size, dim: 1 }, colors: { ...base, v: V.hero, spin: 0.22 }, shop: { ...base, v: V.hero, spin: 0.12 },
+    pour: { ...base, v: { ...V.pour, d: 64 }, g: 1, offX: 0.12 }, size: { ...base, v: V.size, dim: 1 }, setup: { ...base, v: V.back }, shop: { ...base, v: V.hero, spin: 0.12 },
   }[k];
 });
 // On phones the hero model sits in the gap between the header (and colour picker) and the first card.
@@ -467,9 +467,9 @@ document.addEventListener('click', e => {
   if (t.matches('[data-pour]')) { if (stage?.pour()) $$('[data-pour]').forEach(b => (b.textContent = 'Pouring')); return; }
   if (t.matches('[data-go]')) { const el = $(`[data-k="${t.dataset.go}"]`); el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); return; }
   if (t.matches('[data-xray]')) { const on = t.dataset.xray === '1'; stage?.set({ xrayUser: on ? 1 : 0 }); $$('[data-xray]').forEach(b => { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }); return; }
-  if (t.matches('.vtools [data-v]')) { $$('.vtools [data-v]', t.parentElement).forEach(b => { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }); showPhoto(t.closest('.gallery').querySelector('.viewer'), ''); applyView(t.dataset.v); return; }
+  if (t.matches('.vtools [data-v]')) { const g = t.closest('.gallery'); $$('.vtools [data-v]', t.parentElement).forEach(b => { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }); $$('.thumbs [data-photo]', g).forEach(b => { const on = b.dataset.photo === ''; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); showPhoto(g.querySelector('.viewer'), ''); applyView(t.dataset.v); return; }
   if (t.matches('.thumbs [data-photo=""]') && document.documentElement.classList.contains('lite-wait')) { $$('[data-load3d]').forEach(b => (b.hidden = true)); focus3D = true; boot3D(); }
-  if (t.matches('.thumbs [data-photo]')) { const v = t.closest('.gallery').querySelector('.viewer'); $$('[data-photo]', t.parentElement).forEach(b => { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }); showPhoto(v, t.dataset.photo); return; }
+  if (t.matches('.thumbs [data-photo]')) { const g = t.closest('.gallery'), v = g.querySelector('.viewer'); $$('[data-photo]', t.parentElement).forEach(b => { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }); if (t.dataset.photo) $$('.vtools [data-v]', g).forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', false); }); showPhoto(v, t.dataset.photo); return; }
   if (t.matches('#pol-tabs [data-pol]')) { showPolicy(t.dataset.pol); return; }
   if (t.matches('.steps.big li') || t.closest('.steps.big li')) return;
   if (t.matches('a[href^="#"]')) {
