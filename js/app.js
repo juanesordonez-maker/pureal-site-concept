@@ -115,46 +115,6 @@ const POL = [
     <h3>Canceling</h3><p>You can cancel anytime. Canceling doesn't affect orders already placed or invoices already paid.</p>` },
 ];
 
-const RECOS = [
-  { g: 'Landing page concepts', s: 'We combined our December pages for shoppers new to the brand, shoppers who need the explainer and shoppers weighing options into this one site.', items: [
-    ['in', 'Meet Pureal, for shoppers new to the brand', 'The home page leads with the product and puts the buy box second, with the colors above Add to cart and returns and the warranty right under it. Then it covers how it works inside, the three filters, renter-friendly setup and the size. Picogram\'s story is on About.', '#home'],
-    ['in', 'How Pureal works, for shoppers who need the explainer', 'The page follows the water from the cold line, through the adapter and three filters, to the glass. Then it covers the setup steps, what\'s in the box, a fit check and the filter change.', '#how-it-works'],
-    ['in', 'How Pureal compares, for shoppers weighing options', 'The page sets Pureal next to countertop tank purifiers and filter pitchers by how each is used and what each brand promises, without naming other brands.', '#compare'],
-    ['todo', 'Add what only Pureal can supply', 'Which valves and faucets the adapter fits, the hose length, moving it when you rent, verified reviews with photos and a photo of the team. Each has a marked slot in this concept.', ''],
-  ] },
-  { g: 'Merchant Center review', s: 'From our December 15 audit. We suggest requesting the review once the promos are over, so the pages show regular prices and these fixes have time to go live.', items: [
-    ['in', 'Show $399.99 as the price on load, with the subscription as its own option', '"Subscribe & Save" can stay selected. Turn off "Show strikethrough price" in the Recharge widget and remove the crossed-out price from the sticky Add to Cart bar. Same on the filter page with $79.99.', '#purifier'],
-    ['done', 'Claim PFOA only, and drop microplastics', 'The live site now lists lead, PFOA and chlorine, with no PFOS or microplastics claims.', '#purifier', 'performance'],
-    ['done', 'Show only verified-buyer reviews', 'The product page showed 389 reviews, more than the store\'s orders. It now shows 8.', '#purifier'],
-    ['done', 'Use one legal name everywhere', 'The terms, privacy policy and contact information now name PICOGRAM USA INC., matching Merchant Center.', '#policies'],
-    ['done', 'Give the filter page its own details', 'The filter page now lists the set\'s own weight and size.', '#filters'],
-    ['todo', 'Fix three Merchant Center settings', 'Standard delivery shows 2 to 6 business days while the site says within 5. A third shipping policy ("Custom_rate") says there\'s no shipping under $100 while the site charges $15. The checkout link (purealfilter.com/cart/{id}:1) opens a page that doesn\'t exist: fix it or choose "Don\'t include a link to cart or checkout".', ''],
-  ] },
-  { g: 'Conversion', s: 'Our December 14 checkout review found that most Meta shoppers who reach checkout leave without buying, and that the details that would reassure them are hard to find.', items: [
-    ['done', 'Put returns and the warranty right under Add to cart', 'The product page now shows 30-day returns, even if installed, and the 2-year warranty right under Add to Cart. The warranty is twice the 1 year offered by the other countertop brands we checked. Showing them inside checkout needs Shopify Plus.', '#purifier'],
-    ['done', 'Offer the sale price on one-time purchases', 'This went live for Phase 2 of the holiday sale, and one-time orders came in at the sale price.', ''],
-    ['in', 'Show delivery timing on the product page', 'Today it appears only at checkout. One of the other brands we checked shows it on the product page.', '#purifier'],
-    ['done', 'Show installments on the product page', 'The product page now shows Shop Pay installments. Two of the three other brands we checked do the same.', '#purifier'],
-    ['todo', 'Check HSA/FSA eligibility', 'Two of the three other brands we checked show HSA/FSA on their product pages.', ''],
-    ['todo', 'Make sure abandoned-checkout emails are on', 'For shoppers who reach checkout and leave.', ''],
-  ] },
-  { g: 'Site copy', s: 'Found while building this concept, plus our October audit.', items: [
-    ['todo', 'Correct the height on the "Compact Design" image', 'It labels the height 15.9 in. The spec table says 13.39 in tall and 15.94 in long.', '#home', 'size'],
-    ['in', 'Name Pureal in the return policy', 'It reads "decide if PICOGRAM USA INC. is right for you".', '#policies', 'returns'],
-    ['done', 'Fix the shipping policy\'s non-mainland paragraph', 'It now covers shipping costs for Alaska, Hawaii and U.S. territories instead of repeating the returns text.', '#policies', 'shipping'],
-    ['in', 'Bring back a How it works page', 'purealfilter.com/pages/how-it-works returns "Page not found".', '#how-it-works'],
-    ['done', 'Credit Picogram\'s numbers to Picogram', '26 years, 6M+ units and 112 patents now name Picogram (October audit).', '#about'],
-    ['done', 'Keep the yearly filter cost consistent', 'The comparison table and FAQ both say about $120 a year (October audit).', ''],
-    ['done', 'Disclose shipping costs in the shipping policy', 'The policy lists $15 standard under $100 and $25 express (October audit).', ''],
-  ] },
-  { g: 'Claims this concept leaves out until Pureal can back them', s: 'The same rules our ads follow.', items: [
-    ['in', '"8-stage" filtration', 'The three filters and their Capture, Purify, Polish roles explain the filtration instead.', ''],
-    ['in', 'Installation and filter-change times', '"30-minute installation" and "1-minute filter change" need a source before they run.', ''],
-    ['in', 'Review count and star rating', 'Until the reviews are verified.', ''],
-    ['in', 'NSF certification', 'The test method references NSF/ANSI 53, but the product isn\'t NSF certified.', ''],
-  ] },
-];
-
 /* ---------------- render ---------------- */
 function swatchHTML() {
   return COLORS.map(c => `<button type="button" role="radio" class="sw-b" data-color="${c.id}" aria-checked="${c.id === st.color}" aria-label="${c.name}" style="--sw:${c.css}"><span></span></button>`).join('');
@@ -163,7 +123,7 @@ function buyHTML(kind, where) {
   const P = kind === 'purifier';
   const title = P ? 'Pureal Water Purifier' : 'Replacement Filter Set';
   const sub = P ? 'Tankless countertop purifier with three filters' : 'Three cartridges for the Pureal Water Purifier, changed together every 6 months';
-  const H = where === 'page' ? 'h1' : 'h2';
+  const H = where === 'page' ? 'h1' : where === 'home' ? 'h2' : 'h3';
   const plans = P
     ? [['sub', 'Subscribe &amp; save', PRICE.unitSub, `Includes the filter plan: a new filter set every 6 months for ${money(PRICE.setSub)}. Cancel anytime.`],
        ['one', 'One-time purchase', PRICE.unit, `Filter sets are ${money(PRICE.set)} each when you need them.`]]
@@ -179,10 +139,10 @@ function buyHTML(kind, where) {
     </fieldset>
     <button class="btn wide" type="button" data-add="${kind}">Add to cart <span class="bp" data-total="${kind}"></span></button>
     <ul class="trust">${TRUST[kind].map(([i, t]) => `<li>${icon(i)}<span>${t}</span></li>`).join('')}</ul>
-    ${where === 'home' ? '<a class="link" href="#purifier">Full product details</a>' : ''}
-    <aside class="note">${P
-      ? 'Merchant Center: $399.99 is the price on load, with no strikethrough, so it matches the feed. The subscription is its own option beside it. Returns, warranty and delivery sit right under Add to cart, where shoppers decide.'
-      : 'The same fix as the purifier: $79.99 shows on load and the plan price is its own option. Shipping for orders under $100 is stated plainly, since a single set is $79.99.'}</aside>`;
+    ${where !== 'page' ? '<a class="link" href="#purifier">Full product details</a>' : ''}
+    ${where === 'page' ? `<aside class="note">${P
+      ? '$399.99 shows first, with Subscribe &amp; save as its own option beside it, so the price is clear the moment the page loads. Returns, warranty and delivery sit right under Add to cart, where shoppers decide.'
+      : '$79.99 shows first and the plan price is its own option. Shipping for orders under $100 is stated plainly, since a single set is $79.99.'}</aside>` : ''}`;
 }
 function syncBuy() {
   $$('[data-total]').forEach(el => { const k = el.dataset.total; el.textContent = money(k === 'purifier' ? (st.plan[k] === 'sub' ? PRICE.unitSub : PRICE.unit) : (st.plan[k] === 'sub' ? PRICE.setSub : PRICE.set)); });
@@ -193,11 +153,12 @@ function syncBuy() {
   if (typeof sbarName === 'function') sbarName();
 }
 function renderStatic() {
-  $$('[data-buy]').forEach(el => { const where = el.closest('[data-page="home"]') ? 'home' : 'page'; el.innerHTML = buyHTML(el.dataset.buy, where); });
+  $$('[data-buy]').forEach(el => { const where = el.dataset.where || (el.closest('[data-page="home"]') ? 'home' : 'page'); el.innerHTML = buyHTML(el.dataset.buy, where); });
+  $$('[data-trust]').forEach(el => (el.innerHTML = TRUST[el.dataset.trust].slice(0, 3).map(([i, t]) => `<li>${icon(i)}<span>${t}</span></li>`).join('')));
   $$('[data-swatches]').forEach(el => (el.innerHTML = swatchHTML()));
   $$('.cpick [data-swatches]').forEach(el => el.removeAttribute('role'));
   $$('[data-spec]').forEach(el => (el.innerHTML = SPEC[el.dataset.spec].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')));
-  $$('[data-faq]').forEach(el => { const list = el.dataset.faq === 'all' ? FAQ : FAQ_PDP.map(i => FAQ[i]); el.innerHTML = list.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join(''); });
+  $$('[data-faq]').forEach(el => { const f = el.dataset.faq, list = f === 'all' ? FAQ : (f.includes(',') ? f.split(',').map(Number) : FAQ_PDP).map(i => FAQ[i]); el.innerHTML = list.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join(''); });
   const ledger = $('#ledger');
   if (ledger) {
     const sub = PRICE.unitSub + PRICE.setSub, one = PRICE.unit + PRICE.set, mx = one;
@@ -211,8 +172,6 @@ function renderStatic() {
   if (cmp) cmp.innerHTML = `<thead><tr><td class="name"></td>${CMP.cols.map((c, i) => `<th${i ? '' : ' class="us"'}>${c}</th>`).join('')}</tr></thead><tbody>${CMP.rows.map(r => `<tr><th class="name" scope="row">${r[0]}</th>${r.slice(1).map((v, i) => `<td${i ? '' : ' class="us"'}>${v}</td>`).join('')}</tr>`).join('')}</tbody>`;
   $('#pol-tabs').innerHTML = POL.map((p, i) => `<button type="button" role="tab" id="tab-${p.id}" aria-controls="pol-body" aria-selected="${i === 0}" data-pol="${p.id}">${p.t}</button>`).join('');
   showPolicy('shipping');
-  const label = { in: 'In this concept', todo: 'Pureal to do', done: 'Done on the live site' };
-  $('#recos').innerHTML = RECOS.map(g => `<section class="rgroup"><h2 class="sec">${g.g}</h2><p class="fine">${g.s}</p><ul class="rlist">${g.items.map(([s, t, d, href, scr]) => `<li><span class="st ${s}">${label[s]}</span><div><b>${t}</b><p>${d}</p>${href ? `<a class="link" href="${href}"${scr ? ` data-scroll="${scr}"` : ''}>${href === '#home' ? 'See it on the home page' : 'See it in the concept'}</a>` : ''}</div></li>`).join('')}</ul></section>`).join('');
   syncBuy();
 }
 function showPolicy(id) {
@@ -239,13 +198,15 @@ function fitCheck() {
 }
 
 /* ---------------- router ---------------- */
-const PAGES = ['start', 'home', 'purifier', 'filters', 'how-it-works', 'compare', 'about', 'faq', 'policies', 'contact', 'recommendations'];
-const TITLES = { home: 'Pureal site concept', purifier: 'Pureal Water Purifier | Pureal concept', filters: 'Replacement filters | Pureal concept', 'how-it-works': 'How it works | Pureal concept', compare: 'Compare | Pureal concept', about: 'About | Pureal concept', faq: 'Questions | Pureal concept', policies: 'Policies | Pureal concept', contact: 'Contact | Pureal concept', recommendations: 'Recommendations | Pureal concept', start: 'Start here | Pureal concept' };
+const PAGES = ['start', 'home', 'purifier', 'filters', 'meet-pureal', 'how-it-works', 'compare', 'faq', 'policies', 'contact'];
+const ALIAS = { about: 'meet-pureal', recommendations: 'start' };
+const TITLES = { home: 'Pureal site concept', purifier: 'Pureal Water Purifier | Pureal concept', filters: 'Replacement filters | Pureal concept', 'how-it-works': 'How it works | Pureal concept', compare: 'Compare | Pureal concept', 'meet-pureal': 'Meet Pureal | Pureal concept', faq: 'Questions | Pureal concept', policies: 'Policies | Pureal concept', contact: 'Contact | Pureal concept', start: 'Start here | Pureal concept' };
 let pendingScroll = null, pendingPol = null;
 /* sticky Add to Cart bar on product pages, shown once the main button scrolls away */
 let sbarIO = null;
+const SHOP_PAGES = { 'meet-pureal': 'meet-shop', 'how-it-works': 'how-shop', compare: 'cmp-shop' };
 function sbarFor(page) {
-  const bar = $('#sbar'), btn = $('#sbar-b'), kind = page === 'purifier' || page === 'filters' ? page : null;
+  const bar = $('#sbar'), btn = $('#sbar-b'), kind = page === 'purifier' || page === 'filters' ? page : SHOP_PAGES[page] ? 'purifier' : null;
   sbarIO?.disconnect(); sbarIO = null;
   const show = on => { bar.classList.toggle('show', on); bar.setAttribute('aria-hidden', String(!on)); btn.tabIndex = on ? 0 : -1; };
   document.body.classList.toggle('has-sbar', !!kind);
@@ -253,10 +214,12 @@ function sbarFor(page) {
   btn.dataset.add = kind; btn.querySelector('[data-total]').dataset.total = kind;
   $('#sbar-s').textContent = kind === 'purifier' ? '30-day returns, even if it\'s installed and used' : 'Ships within 1 business day';
   sbarName(); syncBuy(); show(false);
-  const main = $(`section[data-page="${kind}"] .buy [data-add]`);
+  const shopId = SHOP_PAGES[page];
+  const main = shopId ? $(`section[data-page="${page}"] [data-shopanchor]`) : $(`section[data-page="${kind}"] .buy [data-add]`);
+  const box = shopId ? document.getElementById(shopId) : null;
   if (!main) return;
   let raf = 0;
-  const check = () => { raf = 0; show(main.getBoundingClientRect().bottom < 0); };
+  const check = () => { raf = 0; const r = box?.getBoundingClientRect(); show(main.getBoundingClientRect().bottom < 0 && !(r && r.top < innerHeight && r.bottom > 0)); };
   const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
   addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
   sbarIO = { disconnect: () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); if (raf) cancelAnimationFrame(raf); } };
@@ -282,7 +245,8 @@ function focusAfterRoute(page, sid) {
   tgt.focus({ preventScroll: true });
 }
 function route() {
-  const h = location.hash.slice(1);
+  let h = location.hash.slice(1);
+  if (ALIAS[h]) { history.replaceState(null, '', '#' + ALIAS[h]); h = ALIAS[h]; }
   const page = h === '' ? 'home' : PAGES.includes(h) ? h : null;
   if (!page) return;
   const changed = page !== st.page || !document.body.dataset.page;
@@ -339,7 +303,7 @@ document.documentElement.dataset.tier = TIER;
 
 async function loadStage() {
   try {
-    const m = await import('./stage.min.js?v=1228f');
+    const m = await import('./stage.min.js?v=1228g');
     VIEWS = m.VIEWS;
     stage = await m.createStage({ logo: 'img/logo.png', tier: TIER === 'lite' ? 'low' : TIER });
     if (new URLSearchParams(location.search).has('debug')) window.__stage = stage;
@@ -395,8 +359,8 @@ function mountStage() {
   if (p === 'home') {
     stage.set(reset);
     stage.mount($('#stage-fixed'), { mode: 'story', story: { getS: storyS, keys: storyKeys(), band: heroBand } });
-  } else if (p === 'purifier' || p === 'filters' || p === 'how-it-works') {
-    const host = { purifier: '#v-purifier', filters: '#v-filters', 'how-it-works': '#v-how' }[p];
+  } else if (p === 'purifier' || p === 'filters' || p === 'how-it-works' || p === 'meet-pureal') {
+    const host = { purifier: '#v-purifier', filters: '#v-filters', 'how-it-works': '#v-how', 'meet-pureal': '#v-meet' }[p];
     const el = $(host);
     stage.set(reset);
     stage.mount(el, { mode: 'viewer', view: el.dataset.view });
@@ -478,7 +442,7 @@ document.addEventListener('click', e => {
   if (t.matches('a[href^="#"]')) {
     if (t.dataset.scroll) pendingScroll = t.dataset.scroll;
     if (t.dataset.pol) pendingPol = t.dataset.pol;
-    if (t.getAttribute('href') === location.hash || (t.getAttribute('href') === '#home' && !location.hash)) { e.preventDefault(); if (t.getAttribute('href') === '#home') location.hash = 'home'; else route(); if (!pendingScroll) scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }
+    if (t.getAttribute('href') === location.hash || (t.getAttribute('href') === '#home' && !location.hash)) { e.preventDefault(); if (t.getAttribute('href') === '#home') location.hash = 'home'; else route(); if (!t.dataset.scroll) scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }
   }
 });
 $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') closeDialog(); });
