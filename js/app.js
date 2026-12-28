@@ -44,7 +44,7 @@ const SPEC = {
   ],
   filters: [
     ['In the set', 'Three cartridges, numbered 01, 02 and 03'], ['Fits', 'Pureal Water Purifier (PPA-300)'], ['Change', 'Every 6 months, all three together'],
-    ['Filter types', 'Carbon block, ultrafiltration membrane, silver carbon block'], ['Cartridge size', '<span class="slot-i">Pureal to add</span>'], ['Set weight', '<span class="slot-i">Pureal to add</span>'],
+    ['Filter types', 'Carbon block, ultrafiltration membrane, silver carbon block'], ['Set size (H × W × L)', '9 × 8 × 2.75 in'], ['Set weight', '1.8 lb'],
   ],
 };
 
@@ -120,29 +120,29 @@ const RECOS = [
     ['in', 'Meet Pureal, for shoppers new to the brand', 'The home page leads with the product and puts the buy box second, with the colors above Add to cart and returns and the warranty right under it. Then it covers how it works inside, the three filters, renter-friendly setup and the size. Picogram\'s story is on About.', '#home'],
     ['in', 'How Pureal works, for shoppers who need the explainer', 'The page follows the water from the cold line, through the adapter and three filters, to the glass. Then it covers the setup steps, what\'s in the box, a fit check and the filter change.', '#how-it-works'],
     ['in', 'How Pureal compares, for shoppers weighing options', 'The page sets Pureal next to countertop tank purifiers and filter pitchers by how each is used and what each brand promises, without naming other brands.', '#compare'],
-    ['todo', 'Add what only Pureal can supply', 'Which valves and faucets the adapter fits, the hose length, moving it when you rent, verified reviews with photos, the filter cartridge size and set weight, and a photo of the team. Each has a marked slot in this concept.', ''],
+    ['todo', 'Add what only Pureal can supply', 'Which valves and faucets the adapter fits, the hose length, moving it when you rent, verified reviews with photos and a photo of the team. Each has a marked slot in this concept.', ''],
   ] },
   { g: 'Merchant Center review', s: 'From our December 15 audit. We suggest requesting the review once the promos are over, so the pages show regular prices and these fixes have time to go live.', items: [
     ['in', 'Show $399.99 as the price on load, with the subscription as its own option', '"Subscribe & Save" can stay selected. Turn off "Show strikethrough price" in the Recharge widget and remove the crossed-out price from the sticky Add to Cart bar. Same on the filter page with $79.99.', '#purifier'],
     ['todo', 'Remove "20% OFF" from the product images in the feed', 'Google doesn\'t allow promotional text on product images. This concept uses clean photos and keeps offers on the page.', ''],
-    ['in', 'Claim PFOA only, and drop microplastics', 'The test report measured PFOA, while the site says "PFOA+PFOS". The report estimates microplastics without testing them, yet the comparison tables on the home and product pages still list microplastic reduction.', '#purifier', 'performance'],
-    ['in', 'Show only verified-buyer reviews', 'The product page shows 389 reviews, more than the store\'s orders so far. Confirm where they come from, then in Yotpo unpublish any that aren\'t from purealfilter.com buyers.', '#purifier'],
-    ['in', 'Use one legal name everywhere', 'Merchant Center shows Picogram USA while the terms, privacy policy and contact page name Pureal. This concept uses PICOGRAM USA INC. on every policy, the contact page and the footer.', '#policies'],
-    ['in', 'Give the filter page its own details', 'It repeats the purifier\'s size, weight and box contents today.', '#filters'],
+    ['done', 'Claim PFOA only, and drop microplastics', 'The live site now lists lead, PFOA and chlorine, with no PFOS or microplastics claims.', '#purifier', 'performance'],
+    ['done', 'Show only verified-buyer reviews', 'The product page showed 389 reviews, more than the store\'s orders. It now shows 8.', '#purifier'],
+    ['done', 'Use one legal name everywhere', 'The terms, privacy policy and contact information now name PICOGRAM USA INC., matching Merchant Center.', '#policies'],
+    ['done', 'Give the filter page its own details', 'The filter page now lists the set\'s own weight and size.', '#filters'],
     ['todo', 'Fix three Merchant Center settings', 'Standard delivery shows 2 to 6 business days while the site says within 5. A third shipping policy ("Custom_rate") says there\'s no shipping under $100 while the site charges $15. The checkout link (purealfilter.com/cart/{id}:1) opens a page that doesn\'t exist: fix it or choose "Don\'t include a link to cart or checkout".', ''],
   ] },
   { g: 'Conversion', s: 'Our December 14 checkout review found that most Meta shoppers who reach checkout leave without buying, and that the details that would reassure them are hard to find.', items: [
-    ['in', 'Put returns and the warranty right under Add to cart', 'Pureal takes returns for 30 days, even if it\'s installed and used, and its 2-year warranty is twice the 1 year offered by the other countertop brands we checked. Today both sit in the footer and a collapsed tab. Showing them inside checkout needs Shopify Plus.', '#purifier'],
+    ['done', 'Put returns and the warranty right under Add to cart', 'The product page now shows 30-day returns, even if installed, and the 2-year warranty right under Add to Cart. The warranty is twice the 1 year offered by the other countertop brands we checked. Showing them inside checkout needs Shopify Plus.', '#purifier'],
     ['done', 'Offer the sale price on one-time purchases', 'This went live for Phase 2 of the holiday sale, and one-time orders came in at the sale price.', ''],
     ['in', 'Show delivery timing on the product page', 'Today it appears only at checkout. One of the other brands we checked shows it on the product page.', '#purifier'],
-    ['in', 'Show installments on the product page', 'Shop Pay installments appear only in the cart today. Two of the three other brands we checked show their options on the product page.', '#purifier'],
+    ['done', 'Show installments on the product page', 'The product page now shows Shop Pay installments. Two of the three other brands we checked do the same.', '#purifier'],
     ['todo', 'Check HSA/FSA eligibility', 'Two of the three other brands we checked show HSA/FSA on their product pages.', ''],
     ['todo', 'Make sure abandoned-checkout emails are on', 'For shoppers who reach checkout and leave.', ''],
   ] },
   { g: 'Site copy', s: 'Found while building this concept, plus our October audit.', items: [
     ['todo', 'Correct the height on the "Compact Design" image', 'It labels the height 15.9 in. The spec table says 13.39 in tall and 15.94 in long.', '#home', 'size'],
     ['in', 'Name Pureal in the return policy', 'It reads "decide if PICOGRAM USA INC. is right for you".', '#policies', 'returns'],
-    ['in', 'Fix the shipping policy\'s non-mainland paragraph', 'It repeats the returns text about return shipping costs for Alaska, Hawaii and U.S. territories.', '#policies', 'shipping'],
+    ['done', 'Fix the shipping policy\'s non-mainland paragraph', 'It now covers shipping costs for Alaska, Hawaii and U.S. territories instead of repeating the returns text.', '#policies', 'shipping'],
     ['in', 'Bring back a How it works page', 'purealfilter.com/pages/how-it-works returns "Page not found".', '#how-it-works'],
     ['done', 'Credit Picogram\'s numbers to Picogram', '26 years, 6M+ units and 112 patents now name Picogram (October audit).', '#about'],
     ['done', 'Keep the yearly filter cost consistent', 'The comparison table and FAQ both say about $120 a year (October audit).', ''],
@@ -340,7 +340,7 @@ document.documentElement.dataset.tier = TIER;
 
 async function loadStage() {
   try {
-    const m = await import('./stage.min.js?v=1228c');
+    const m = await import('./stage.min.js?v=1228d');
     VIEWS = m.VIEWS;
     stage = await m.createStage({ logo: 'img/logo.png', tier: TIER === 'lite' ? 'low' : TIER });
     if (new URLSearchParams(location.search).has('debug')) window.__stage = stage;
